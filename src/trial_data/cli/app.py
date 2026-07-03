@@ -1201,274 +1201,6 @@ def build_events(
         console.print(f"\n  Date range: {min(dates)} to {max(dates)}")
 
 
-def _append_cto_edges(
-    graph,
-    layout: StorageLayout,
-) -> int:
-    """Load CTO edges and append them to the graph for visual comparison.
-
-    Parameters
-    ----------
-    graph:
-        An ``AssetGraph`` instance to which CTO edges will be appended.
-    layout:
-        Storage layout for locating the CTO cache file.
-
-    Returns
-    -------
-    Number of CTO edges added.
-    """
-    from trial_data.eval.cto_loader import load_cto_edges
-    from trial_data.models.derived import GraphEdge
-
-    trial_nct_ids = set(graph.trial_nodes.keys())
-    cache_path = layout.cto_cache_path()
-    cto_edges = load_cto_edges(cache_path, nct_ids=trial_nct_ids)
-
-    added = 0
-    for cto_edge in cto_edges:
-        edge_type = "cto_strong" if cto_edge.is_strong else "cto_weak"
-        metadata: dict[str, str] = {}
-        if cto_edge.cross_encoder_score is not None:
-            metadata["cross_encoder_score"] = str(
-                cto_edge.cross_encoder_score
-            )
-        graph.edges.append(
-            GraphEdge(
-                source_id=cto_edge.source_nct_id,
-                target_id=cto_edge.target_nct_id,
-                edge_type=edge_type,
-                edge_category="cto",
-                metadata=metadata,
-            )
-        )
-        added += 1
-
-    # Update edge counts
-    from collections import Counter as _Ctr
-
-    graph.edge_counts = dict(
-        _Ctr(e.edge_type for e in graph.edges)
-    )
-    return added
-
-
-@app.command(name="build-lineage")
-def build_lineage(
-    slug: Annotated[str, typer.Argument(help="Asset slug to build lineage for")],
-    base_path: Annotated[
-        Path | None,
-        typer.Option("--base-path", help="Base path for data storage"),
-    ] = None,
-    llm_provider: Annotated[
-        str,
-        typer.Option("--llm-provider", help="LLM provider (openai, gemini)"),
-    ] = "openai",
-    llm_model: Annotated[
-        str | None,
-        typer.Option("--llm-model", help="LLM model override"),
-    ] = None,
-    include_cto: Annotated[
-        bool,
-        typer.Option(
-            "--include-cto",
-            help="Include CTO dataset edges in the graph for visual comparison",
-        ),
-    ] = False,
-) -> None:
-    """Build trial lineage and asset graph using the agentic pipeline."""
-    from trial_data.builders.event_builder import EventBuilder
-    from trial_data.builders.graph_builder import GraphBuilder
-
-    layout = StorageLayout(base_path)
-    asset_storage = AssetStorage(layout)
-    trial_storage = TrialStorage(layout)
-    evidence_storage = EvidenceStorage(layout)
-    event_storage = EventStorage(layout)
-
-    try:
-        asset = asset_storage.load(slug)
-    except FileNotFoundError:
-        console.print(f"[red]Asset not found: {slug}[/red]")
-        raise typer.Exit(code=1)
-
-    trials = trial_storage.list_all(slug)
-    evidence = evidence_storage.list_all(slug)
-
-    if not trials:
-        console.print(f"[yellow]No trials found for {slug}. Run 'collect' first.[/yellow]")
-        raise typer.Exit(code=1)
-
-    # Tag trials as sponsor vs third-party
-    sponsor_name = asset.sponsor.name.lower()
-    sponsor_aliases = {a.lower() for a in asset.sponsor.aliases} | {sponsor_name}
-    n_sponsor = 0
-    for t in trials:
-        lead = (t.lead_sponsor or "").lower()
-        if lead and any(alias in lead or lead in alias for alias in sponsor_aliases):
-            t.is_sponsor_trial = True
-            n_sponsor += 1
-        else:
-            t.is_sponsor_trial = False
-
-    console.print(
-        f"\n[bold blue]Building lineage for {slug}...[/bold blue]"
-        f"\n  Trials: {len(trials)} ({n_sponsor} sponsor, "
-        f"{len(trials) - n_sponsor} third-party), Evidence: {len(evidence)}"
-    )
-
-    # Load or build event log
-    event_log = event_storage.load_log(slug)
-    if not event_log.events:
-        console.print("  No event log found, building events first...")
-        builder = EventBuilder(slug)
-        event_log = builder.build_event_log(trials, evidence)
-        event_storage.save_log(event_log)
-
-    # Classify trial roles and print distribution
-    from trial_data.builders.trial_role import classify_trial_roles
-
-    role_counts: dict[str, int] = {}
-    for t in trials:
-        for r in classify_trial_roles(t):
-            role_counts[r.value] = role_counts.get(r.value, 0) + 1
-    sorted_roles = sorted(role_counts.items(), key=lambda x: -x[1])
-    role_summary = ", ".join(f"{v} {k}" for k, v in sorted_roles)
-    console.print(f"  Trial roles: {role_summary}")
-
-    # Build lineage with agentic pipeline
-    from trial_data.agents.agentic_lineage import AgenticLineageAgent
-    from trial_data.builders.document_index import DocumentIndex
-    from trial_data.models.enriched_lineage import EnrichedLineageResult
-
-    console.print("\n[bold blue]Running agentic document-grounded pipeline...[/bold blue]")
-
-    # Step 1: Build document index
-    evidence_dict = {e.id: e for e in evidence}
-    doc_index_builder = DocumentIndex(slug, layout, trials, evidence)
-    doc_index = doc_index_builder.build()
-
-    n_with_docs = sum(
-        1 for docs in doc_index.trial_documents.values() if docs
-    )
-    n_docs = len(doc_index.document_trials)
-    console.print(
-        f"  Document index: {n_with_docs} trials referenced in "
-        f"{n_docs} documents"
-    )
-
-    # Step 2: Run orchestrating agent
-    sponsor_name = asset.sponsor.name if hasattr(asset, "sponsor") else None
-    agent = AgenticLineageAgent(
-        slug=slug,
-        layout=layout,
-        trials=trials,
-        evidence_items=evidence_dict,
-        document_index=doc_index,
-        provider=llm_provider,
-        model=llm_model or "gpt-5.4",
-        primary_sponsor=sponsor_name,
-    )
-    enriched_edges = agent.build_lineage()
-    console.print(f"  Agentic pipeline: {len(enriched_edges)} edges")
-
-    # Step 3: Save results
-    from collections import Counter as _Counter
-    from datetime import datetime as _dt
-
-    tier_counts = _Counter(
-        e.evidence_tier.value for e in enriched_edges
-    )
-    tier_summary = ", ".join(
-        f"Tier {k.split('_')[1]}: {v}"
-        for k, v in sorted(tier_counts.items())
-    )
-    console.print(f"  Evidence tiers: {tier_summary or 'none'}")
-
-    enriched_result = EnrichedLineageResult(
-        asset_slug=slug,
-        pipeline_version="agentic_v1",
-        generated_at=_dt.utcnow(),
-        trial_cross_refs={},
-        edges=enriched_edges,
-        llm_model=llm_model or "gpt-5.4",
-    )
-    agentic_path = layout.agentic_lineage_path(slug)
-    agentic_path.parent.mkdir(parents=True, exist_ok=True)
-    agentic_path.write_text(
-        enriched_result.model_dump_json(indent=2)
-    )
-    console.print(
-        f"\n[green]Agentic lineage saved:[/green] {agentic_path}"
-    )
-
-    # Convert to standard TrialLineage for graph builder
-    lineage_edges = [e.to_trial_lineage() for e in enriched_edges]
-
-    lineage_path = layout.lineage_path(slug)
-    lineage_path.parent.mkdir(parents=True, exist_ok=True)
-    lineage_data = [
-        edge.model_dump(mode="json") for edge in lineage_edges
-    ]
-    lineage_path.write_text(
-        json.dumps(lineage_data, indent=2, default=str)
-    )
-    console.print(f"[green]Lineage saved:[/green] {lineage_path}")
-
-    # Build graph (pass doc_index for document→trial edges)
-    graph_builder = GraphBuilder()
-    graph = graph_builder.build_graph(
-        trials, evidence, lineage_edges, event_log,
-        asset=asset, document_index=doc_index,
-    )
-
-    if include_cto:
-        n_cto = _append_cto_edges(graph, layout)
-        console.print(f"  CTO edges added: {n_cto}")
-
-    graph_path = event_storage.save_graph(graph)
-    console.print(f"[green]Graph saved:[/green] {graph_path}")
-
-    console.print(
-        f"\n  Trial nodes: {graph.trial_count}"
-        f"\n  Milestone nodes: {graph.milestone_count}"
-        f"\n  Total edges: {len(graph.edges)}"
-    )
-
-    if enriched_edges:
-        console.print(
-            f"\n  Strategic lineage edges: {len(enriched_edges)}"
-        )
-        for edge in enriched_edges[:10]:
-            console.print(
-                f"    {edge.source_nct_id} -> {edge.target_nct_id} "
-                f"({edge.relationship_type.value}, "
-                f"tier={edge.evidence_tier.value})"
-            )
-        if len(enriched_edges) > 10:
-            console.print(
-                f"    ... and {len(enriched_edges) - 10} more"
-            )
-
-    # Print API usage summary
-    try:
-        from trial_data.agents.providers import get_usage_summary
-        usage = get_usage_summary()
-        if usage:
-            total = usage.pop("_total_estimated_cost_usd", 0)
-            console.print(f"\n  [dim]API usage:[/dim]")
-            for model_name, stats in usage.items():
-                console.print(
-                    f"    [dim]{model_name}: {stats['calls']} calls, "
-                    f"{stats['input_tokens']:,} in / "
-                    f"{stats['output_tokens']:,} out, "
-                    f"~${stats['estimated_cost_usd']:.2f}[/dim]"
-                )
-            console.print(f"    [dim]Total estimated: ~${total:.2f}[/dim]")
-    except Exception:
-        pass
-
-
 @app.command(name="refresh-nodes")
 def refresh_nodes(
     slug: Annotated[str, typer.Argument(help="Asset slug")],
@@ -1476,10 +1208,6 @@ def refresh_nodes(
         Path | None,
         typer.Option("--base-path", help="Base path for data storage"),
     ] = None,
-    include_cto: Annotated[
-        bool,
-        typer.Option("--include-cto", help="Include CTO edges"),
-    ] = False,
     copy_to_viz: Annotated[
         bool,
         typer.Option("--copy-to-viz", help="Copy graph.json to viz/public/data/<slug>/"),
@@ -1567,10 +1295,6 @@ def refresh_nodes(
         trials, evidence, lineage_edges, event_log,
         asset=asset, document_index=_doc_index,
     )
-
-    if include_cto:
-        n_cto = _append_cto_edges(graph, layout)
-        console.print(f"  CTO edges added: {n_cto}")
 
     graph_path = event_storage.save_graph(graph)
     console.print(f"[green]Graph saved:[/green] {graph_path}")
@@ -2062,268 +1786,6 @@ def prepare_finetuning_cmd(
     console.print(f"    {output_dir / 'split_config.json'}")
 
 
-@app.command(name="eval-cto")
-def eval_cto(
-    slug: Annotated[str, typer.Argument(help="Asset slug to evaluate")],
-    force_download: Annotated[
-        bool,
-        typer.Option("--force-download", help="Re-download CTO data even if cached"),
-    ] = False,
-    verbose: Annotated[
-        bool,
-        typer.Option("--verbose", "-v", help="Show matched/missing/extra edge details"),
-    ] = False,
-    base_path: Annotated[
-        Path | None,
-        typer.Option("--base-path", help="Base path for data storage"),
-    ] = None,
-) -> None:
-    """Evaluate predicted lineage against CTO dataset from HuggingFace.
-
-    Compares our heuristic edges against CTO's PubMedBERT-based phase-predecessor
-    linkage (142K rows). Reports P/R/F1 across 4 slices: all edges vs strong/all
-    CTO links, and phase-progression-only vs strong/all CTO links.
-
-    Requires: uv sync --extra analysis (for pandas + pyarrow).
-    """
-    from trial_data.eval.cto_evaluator import CTOEvaluator
-    from trial_data.eval.cto_loader import load_cto_edges
-    from trial_data.models.extraction import TrialLineage
-
-    layout = StorageLayout(base_path)
-    trial_storage = TrialStorage(layout)
-
-    # Load our trials
-    trials = trial_storage.list_all(slug)
-    if not trials:
-        console.print(f"[yellow]No trials for {slug}. Run 'collect' first.[/yellow]")
-        raise typer.Exit(code=1)
-
-    nct_ids = {t.nct_id for t in trials}
-
-    # Load CTO edges
-    try:
-        cto_edges = load_cto_edges(
-            cache_path=layout.cto_cache_path(),
-            nct_ids=nct_ids,
-            force_download=force_download,
-        )
-    except ImportError as e:
-        console.print(f"[red]{e}[/red]")
-        raise typer.Exit(code=1)
-    except Exception as e:
-        console.print(f"[red]Failed to load CTO data: {e}[/red]")
-        raise typer.Exit(code=1)
-
-    # Load predicted lineage
-    lineage_path = layout.lineage_path(slug)
-    if not lineage_path.exists():
-        console.print(f"[red]No predicted lineage found: {lineage_path}[/red]")
-        console.print("[yellow]Run 'build-lineage' first.[/yellow]")
-        raise typer.Exit(code=1)
-
-    predicted_data = json.loads(lineage_path.read_text())
-    predicted = [TrialLineage.model_validate(e) for e in predicted_data]
-
-    # Evaluate
-    evaluator = CTOEvaluator()
-    result = evaluator.evaluate(
-        predicted=predicted,
-        cto_edges=cto_edges,
-        slug=slug,
-        our_trial_count=len(trials),
-    )
-
-    # Print summary
-    console.print(f"\n[bold blue]CTO Evaluation: {slug}[/bold blue]")
-    console.print(f"  Our trials: {result.our_trial_count}")
-    console.print(
-        f"  Trials in CTO edges: {result.cto_coverage} "
-        f"({result.cto_coverage * 100 / max(result.our_trial_count, 1):.0f}%)"
-    )
-    console.print(f"  CTO strong edges (filtered): {result.cto_strong_count}")
-    console.print(f"  CTO weak edges (filtered): {result.cto_weak_count}")
-    console.print(f"  Our predicted edges: {len(predicted)}")
-
-    if not cto_edges:
-        console.print(
-            "\n[yellow]No CTO edges found for this drug's trials. "
-            "The evaluation signal is too weak to be meaningful.[/yellow]"
-        )
-        return
-
-    # Results table
-    table = Table(title="Edge Existence (P / R / F1)")
-    table.add_column("Slice", style="cyan")
-    table.add_column("Predicted", justify="right")
-    table.add_column("CTO GT", justify="right")
-    table.add_column("TP", justify="right", style="green")
-    table.add_column("FP", justify="right", style="yellow")
-    table.add_column("FN", justify="right", style="red")
-    table.add_column("P", justify="right")
-    table.add_column("R", justify="right")
-    table.add_column("F1", justify="right", style="bold")
-
-    for s in result.slices:
-        table.add_row(
-            s.slice_name,
-            str(s.predicted_count),
-            str(s.ground_truth_count),
-            str(s.true_positives),
-            str(s.false_positives),
-            str(s.false_negatives),
-            f"{s.precision:.3f}",
-            f"{s.recall:.3f}",
-            f"{s.f1:.3f}",
-        )
-    console.print(table)
-
-    # Verbose: show edge details
-    if verbose:
-        for s in result.slices:
-            if s.matched_pairs:
-                console.print(f"\n[green]Matched ({s.slice_name}):[/green]")
-                for src, tgt in s.matched_pairs:
-                    console.print(f"  {src} -> {tgt}")
-            if s.missing_pairs:
-                console.print(f"\n[red]Missing ({s.slice_name}) — in CTO, not predicted:[/red]")
-                for src, tgt in s.missing_pairs:
-                    console.print(f"  {src} -> {tgt}")
-            if s.extra_pairs:
-                console.print(f"\n[yellow]Extra ({s.slice_name}) — predicted, not in CTO:[/yellow]")
-                for src, tgt in s.extra_pairs:
-                    console.print(f"  {src} -> {tgt}")
-
-
-# ── Chat ─────────────────────────────────────────────────────────────
-
-
-@app.command()
-def chat(
-    slug: Annotated[str, typer.Argument(help="Asset slug to explore")],
-    provider: Annotated[
-        str,
-        typer.Option("--provider", "-p", help="LLM provider (openai, gemini)"),
-    ] = "openai",
-    model: Annotated[
-        str | None,
-        typer.Option("--model", "-m", help="Model override"),
-    ] = None,
-    base_path: Annotated[
-        Path | None,
-        typer.Option("--base-path", help="Base path for data storage"),
-    ] = None,
-) -> None:
-    """Interactive chat to explore a drug development program."""
-    from trial_data.agents.chat_agent import CHAT_SYSTEM_PROMPT, ChatAgent
-    from trial_data.agents.chat_tools import build_chat_tools
-    from trial_data.agents.providers import create_adapter, default_model
-
-    layout = StorageLayout(base_path)
-    asset_storage = AssetStorage(layout)
-    trial_storage = TrialStorage(layout)
-    evidence_storage = EvidenceStorage(layout)
-    event_storage = EventStorage(layout)
-
-    try:
-        asset = asset_storage.load(slug)
-    except FileNotFoundError:
-        console.print(f"[red]Asset not found: {slug}[/red]")
-        raise typer.Exit(code=1)
-
-    trials = trial_storage.list_all(slug)
-    trial_map = {t.nct_id: t for t in trials}
-
-    if not trials:
-        console.print(f"[yellow]No trials for {slug}. Run 'collect' first.[/yellow]")
-        raise typer.Exit(code=1)
-
-    n_evidence = evidence_storage.get_count(slug)
-    resolved_model = model or default_model(provider)
-
-    tools = build_chat_tools(
-        slug=slug,
-        trials=trial_map,
-        evidence_storage=evidence_storage,
-        event_storage=event_storage,
-    )
-
-    system_prompt = CHAT_SYSTEM_PROMPT.format(
-        drug_name=asset.name,
-        slug=slug,
-        n_trials=len(trials),
-        n_evidence=n_evidence,
-    )
-
-    adapter = create_adapter(provider)
-    agent = ChatAgent(
-        adapter=adapter,
-        tools=tools,
-        system_prompt=system_prompt,
-        model=resolved_model,
-        console=console,
-    )
-
-    console.print(
-        f"\n[bold blue]Chat: {asset.name} ({slug})[/bold blue]"
-        f"\n  {len(trials)} trials, {n_evidence} evidence items"
-        f"\n  Model: {resolved_model}"
-        f"\n  Type 'exit' or Ctrl-C to quit.\n"
-    )
-
-    while True:
-        try:
-            user_input = console.input("[bold green]You:[/bold green] ")
-        except (KeyboardInterrupt, EOFError):
-            console.print("\n[dim]Goodbye.[/dim]")
-            break
-
-        user_input = user_input.strip()
-        if not user_input:
-            continue
-        if user_input.lower() in ("exit", "quit", "/exit", "/quit"):
-            console.print("[dim]Goodbye.[/dim]")
-            break
-
-        console.print("[bold blue]Assistant:[/bold blue] ", end="")
-        agent.send(user_input)
-
-
-# ── Serve ────────────────────────────────────────────────────────────
-
-
-@app.command()
-def serve(
-    slug: Annotated[str, typer.Argument(help="Asset slug to serve")],
-    provider: Annotated[
-        str,
-        typer.Option("--provider", "-p", help="LLM provider (openai, gemini)"),
-    ] = "openai",
-    model: Annotated[
-        str | None,
-        typer.Option("--model", "-m", help="Model override"),
-    ] = None,
-    port: Annotated[
-        int,
-        typer.Option("--port", help="Port to listen on"),
-    ] = 8484,
-    base_path: Annotated[
-        Path | None,
-        typer.Option("--base-path", help="Base path for data storage"),
-    ] = None,
-) -> None:
-    """Start HTTP server for the chat agent (used by viz frontend)."""
-    from trial_data.serve import run_server
-
-    run_server(
-        slug=slug,
-        provider=provider,
-        model=model,
-        port=port,
-        base_path=str(base_path) if base_path else None,
-    )
-
-
 # ── Deploy + Run All ─────────────────────────────────────────────────
 
 
@@ -2343,7 +1805,7 @@ def deploy(
 
     if not graph_path.exists():
         console.print(f"[red]No graph.json found for {slug}[/red]")
-        console.print("[yellow]Run 'build-lineage' first.[/yellow]")
+        console.print("[yellow]Run 'refresh-nodes' first.[/yellow]")
         raise typer.Exit(code=1)
 
     viz_dir = Path("viz/public/data") / slug
@@ -3152,10 +2614,6 @@ def pipeline(
         bool,
         typer.Option("--skip-enrich", help="Skip enrichment steps"),
     ] = False,
-    include_cto: Annotated[
-        bool,
-        typer.Option("--include-cto", help="Include CTO benchmark edges"),
-    ] = False,
     base_path: Annotated[
         Path | None,
         typer.Option("--base-path", help="Base path for data storage"),
@@ -3164,7 +2622,7 @@ def pipeline(
     """Run the complete pipeline end-to-end: collect -> build -> enrich -> deploy.
 
     This is the recommended way to process a drug asset. Combines:
-        trial-data collect -> extract-text -> research -> build-lineage -> enrich -> deploy
+        trial-data collect -> extract-text -> research -> refresh-nodes -> enrich -> deploy
 
     Use --skip-collect to reuse existing data.
     Use --skip-llm to skip all LLM-dependent steps (web research, document extraction).
@@ -3203,13 +2661,12 @@ def pipeline(
             False,
         ))
 
-    # Step 4: Build lineage with agentic pipeline
-    build_cmd = [*base_args, "build-lineage", slug, "--pipeline", "agentic"]
-    if include_cto:
-        build_cmd.append("--include-cto")
-    if not skip_llm:
-        build_cmd.append("--use-llm")
-    steps.append(("4. Building lineage (agentic)", build_cmd, True))
+    # Step 4: Re-assemble graph.json from existing edges/metadata
+    steps.append((
+        "4. Refreshing nodes and assembling graph",
+        [*base_args, "refresh-nodes", slug],
+        True,
+    ))
 
     # Step 5: Enrich
     if not skip_enrich:
@@ -3250,10 +2707,6 @@ def pipeline(
 @app.command(name="run-all")
 def run_all(
     slug: Annotated[str, typer.Argument(help="Asset slug")],
-    include_cto: Annotated[
-        bool,
-        typer.Option("--include-cto", help="Include CTO benchmark edges"),
-    ] = False,
     skip_collect: Annotated[
         bool,
         typer.Option("--skip-collect", help="Skip data collection (use existing data)"),
@@ -3267,13 +2720,13 @@ def run_all(
         typer.Option("--base-path", help="Base path for data storage"),
     ] = None,
 ) -> None:
-    """Run the full pipeline: collect → research → build-lineage → deploy.
+    """Run the full pipeline: collect → research → refresh-nodes → deploy.
 
     This is the end-to-end workflow for a drug asset. Equivalent to:
 
         trial-data collect <slug>
         trial-data research <slug> --scenario discovery
-        trial-data build-lineage <slug> --include-cto
+        trial-data refresh-nodes <slug>
         trial-data deploy <slug>
     """
     import subprocess
@@ -3298,11 +2751,11 @@ def run_all(
             [*base_args, "research", slug, "--scenario", "discovery"],
         ))
 
-    # Step 3: Build lineage with agentic pipeline
-    build_cmd = [*base_args, "build-lineage", slug]
-    if include_cto:
-        build_cmd.append("--include-cto")
-    steps.append(("3. Building lineage (agentic)", build_cmd))
+    # Step 3: Re-assemble graph.json from existing edges/metadata
+    steps.append((
+        "3. Refreshing nodes and assembling graph",
+        [*base_args, "refresh-nodes", slug],
+    ))
 
     # Step 4: Deploy to viz
     steps.append((
