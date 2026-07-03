@@ -1,0 +1,101 @@
+{
+  "slug": "kisqali",
+  "name": "KISQALI",
+  "synonyms": [
+    "ribociclib",
+    "LEE011"
+  ],
+  "sponsor": {
+    "name": "Novartis",
+    "ticker": "NVS",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "KISQALI",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "ribociclib",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "LEE011",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "NVS",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "KISQALI",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ribociclib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "LEE011",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"KISQALI\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ribociclib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"LEE011\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T08:20:10.617786",
+  "updated_at": "2026-03-21T08:20:10.617934",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "breast cancer",
+  "modality": "small molecule",
+  "mechanism_of_action": "CDK4/6 inhibitor",
+  "drug_target": "CDK4/6",
+  "drug_class_names": [
+    "CDK4/6 inhibitor",
+    "CDK inhibitor"
+  ],
+  "fda_application_number": "NDA209092",
+  "ema_product_slug": "kisqali",
+  "schema_version": "1.0.0"
+}

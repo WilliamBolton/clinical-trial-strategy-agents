@@ -1,0 +1,101 @@
+{
+  "slug": "verzenio",
+  "name": "VERZENIO",
+  "synonyms": [
+    "abemaciclib",
+    "LY2835219"
+  ],
+  "sponsor": {
+    "name": "Eli Lilly",
+    "ticker": "LLY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "VERZENIO",
+      "filters": {
+        "sponsor": "Eli Lilly"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "abemaciclib",
+      "filters": {
+        "sponsor": "Eli Lilly"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "LY2835219",
+      "filters": {
+        "sponsor": "Eli Lilly"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "LLY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "VERZENIO",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "abemaciclib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "LY2835219",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"VERZENIO\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"abemaciclib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"LY2835219\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T08:40:09.687343",
+  "updated_at": "2026-03-21T08:40:09.687488",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "breast cancer",
+  "modality": "small molecule",
+  "mechanism_of_action": "CDK4/6 inhibitor",
+  "drug_target": "CDK4/6",
+  "drug_class_names": [
+    "CDK4/6 inhibitor",
+    "CDK inhibitor"
+  ],
+  "fda_application_number": "NDA208716",
+  "ema_product_slug": "verzenio",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,101 @@
+{
+  "slug": "ibrance",
+  "name": "IBRANCE",
+  "synonyms": [
+    "palbociclib",
+    "PD-0332991"
+  ],
+  "sponsor": {
+    "name": "Pfizer",
+    "ticker": "PFE",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "IBRANCE",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "palbociclib",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "PD-0332991",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "PFE",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "IBRANCE",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "palbociclib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "PD-0332991",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"IBRANCE\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"palbociclib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"PD-0332991\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T06:08:26.134124",
+  "updated_at": "2026-03-21T06:08:26.134295",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "breast cancer",
+  "modality": "small molecule",
+  "mechanism_of_action": "CDK4/6 inhibitor",
+  "drug_target": "CDK4/6",
+  "drug_class_names": [
+    "CDK4/6 inhibitor",
+    "CDK inhibitor"
+  ],
+  "fda_application_number": "NDA207103",
+  "ema_product_slug": "ibrance",
+  "schema_version": "1.0.0"
+}

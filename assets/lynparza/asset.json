@@ -1,0 +1,101 @@
+{
+  "slug": "lynparza",
+  "name": "LYNPARZA",
+  "synonyms": [
+    "olaparib",
+    "AZD2281"
+  ],
+  "sponsor": {
+    "name": "AstraZeneca",
+    "ticker": "AZN",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "LYNPARZA",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "olaparib",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "AZD2281",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "AZN",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "LYNPARZA",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "olaparib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "AZD2281",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"LYNPARZA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"olaparib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"AZD2281\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T04:58:49.221535",
+  "updated_at": "2026-03-21T04:58:49.221690",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "ovarian cancer",
+  "modality": "small molecule",
+  "mechanism_of_action": "PARP inhibitor",
+  "drug_target": "PARP",
+  "drug_class_names": [
+    "PARP inhibitor",
+    "PARPi"
+  ],
+  "fda_application_number": "NDA206162",
+  "ema_product_slug": "lynparza",
+  "schema_version": "1.0.0"
+}

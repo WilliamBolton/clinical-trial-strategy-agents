@@ -1,0 +1,59 @@
+{
+  "slug": "lumakras",
+  "name": "LUMAKRAS",
+  "synonyms": [
+    "LUMAKRAS",
+    "sotorasib"
+  ],
+  "sponsor": {
+    "name": "Amgen",
+    "ticker": "AMGN",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "LUMAKRAS",
+      "filters": {
+        "sponsor": "Amgen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "sotorasib",
+      "filters": {
+        "sponsor": "Amgen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "AMGN",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "sotorasib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"LUMAKRAS\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "KRAS G12C inhibitor",
+  "drug_target": "KRAS",
+  "fda_application_number": "NDA214665",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,25 @@
+# secrets — never commit
+.env
+.env.*
+*.pem
+**/rclone.conf
+**/*credential*
+
+# data, models, generated outputs — not in git (dataset is on HuggingFace)
+data/
+models/
+results/
+figures_canonical/
+
+# release helpers (local-only: HF card, upload + git-exclude notes)
+_release_helpers/
+
+# python / build / os
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.log

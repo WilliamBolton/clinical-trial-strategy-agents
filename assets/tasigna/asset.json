@@ -1,0 +1,59 @@
+{
+  "slug": "tasigna",
+  "name": "TASIGNA",
+  "synonyms": [
+    "TASIGNA",
+    "nilotinib"
+  ],
+  "sponsor": {
+    "name": "Novartis",
+    "ticker": "NVS",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "TASIGNA",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "nilotinib",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "NVS",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "nilotinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"TASIGNA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "BCR-ABL tyrosine kinase inhibitor",
+  "drug_target": "BCR-ABL",
+  "fda_application_number": "NDA022068",
+  "schema_version": "1.0.0"
+}

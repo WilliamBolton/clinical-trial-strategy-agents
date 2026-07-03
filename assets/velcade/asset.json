@@ -1,0 +1,59 @@
+{
+  "slug": "velcade",
+  "name": "VELCADE",
+  "synonyms": [
+    "VELCADE",
+    "bortezomib"
+  ],
+  "sponsor": {
+    "name": "Takeda",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "VELCADE",
+      "filters": {
+        "sponsor": "Takeda"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "bortezomib",
+      "filters": {
+        "sponsor": "Takeda"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "Takeda",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "bortezomib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"VELCADE\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "proteasome inhibitor",
+  "drug_target": "proteasome",
+  "fda_application_number": "NDA021602",
+  "schema_version": "1.0.0"
+}

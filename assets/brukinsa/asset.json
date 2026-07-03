@@ -1,0 +1,59 @@
+{
+  "slug": "brukinsa",
+  "name": "BRUKINSA",
+  "synonyms": [
+    "BRUKINSA",
+    "zanubrutinib"
+  ],
+  "sponsor": {
+    "name": "BeiGene",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "BRUKINSA",
+      "filters": {
+        "sponsor": "BeiGene"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "zanubrutinib",
+      "filters": {
+        "sponsor": "BeiGene"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "BeiGene",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "zanubrutinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"BRUKINSA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "BTK inhibitor",
+  "drug_target": "BTK",
+  "fda_application_number": "NDA213217",
+  "schema_version": "1.0.0"
+}

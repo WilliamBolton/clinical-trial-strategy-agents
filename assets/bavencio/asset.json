@@ -1,0 +1,59 @@
+{
+  "slug": "bavencio",
+  "name": "BAVENCIO",
+  "synonyms": [
+    "BAVENCIO",
+    "avelumab"
+  ],
+  "sponsor": {
+    "name": "EMD Serono",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "BAVENCIO",
+      "filters": {
+        "sponsor": "EMD Serono"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "avelumab",
+      "filters": {
+        "sponsor": "EMD Serono"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "EMD Serono",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "avelumab",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"BAVENCIO\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "PD-L1 monoclonal antibody",
+  "drug_target": "PD-L1",
+  "fda_application_number": "BLA761049",
+  "schema_version": "1.0.0"
+}

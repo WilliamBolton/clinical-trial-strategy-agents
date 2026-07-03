@@ -1,0 +1,59 @@
+{
+  "slug": "rituxan",
+  "name": "RITUXAN",
+  "synonyms": [
+    "RITUXAN",
+    "rituximab"
+  ],
+  "sponsor": {
+    "name": "Genentech",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "RITUXAN",
+      "filters": {
+        "sponsor": "Genentech"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "rituximab",
+      "filters": {
+        "sponsor": "Genentech"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "Genentech",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "rituximab",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"RITUXAN\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "anti-CD20 monoclonal antibody",
+  "drug_target": "CD20",
+  "fda_application_number": "BLA103705",
+  "schema_version": "1.0.0"
+}

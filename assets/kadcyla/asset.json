@@ -1,0 +1,123 @@
+{
+  "slug": "kadcyla",
+  "name": "KADCYLA",
+  "synonyms": [
+    "trastuzumab emtansine",
+    "T-DM1",
+    "ado-trastuzumab emtansine"
+  ],
+  "sponsor": {
+    "name": "Genentech",
+    "ticker": "RHHBY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "KADCYLA",
+      "filters": {
+        "sponsor": "Genentech"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "trastuzumab emtansine",
+      "filters": {
+        "sponsor": "Genentech"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "T-DM1",
+      "filters": {
+        "sponsor": "Genentech"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "ado-trastuzumab emtansine",
+      "filters": {
+        "sponsor": "Genentech"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "RHHBY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "KADCYLA",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "trastuzumab emtansine",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "T-DM1",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ado-trastuzumab emtansine",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"KADCYLA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"trastuzumab emtansine\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"T-DM1\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ado-trastuzumab emtansine\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T03:30:01.390409",
+  "updated_at": "2026-03-21T03:30:01.390552",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "HER2+ breast cancer",
+  "modality": "biologic",
+  "mechanism_of_action": "HER2-targeted antibody-drug conjugate",
+  "drug_target": "HER2",
+  "drug_class_names": [
+    "HER2 ADC",
+    "antibody-drug conjugate",
+    "anti-HER2 ADC"
+  ],
+  "fda_application_number": "BLA125427",
+  "ema_product_slug": "kadcyla",
+  "schema_version": "1.0.0"
+}

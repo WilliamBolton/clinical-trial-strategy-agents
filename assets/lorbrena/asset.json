@@ -1,0 +1,59 @@
+{
+  "slug": "lorbrena",
+  "name": "LORBRENA",
+  "synonyms": [
+    "LORBRENA",
+    "lorlatinib"
+  ],
+  "sponsor": {
+    "name": "Pfizer",
+    "ticker": "PFE",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "LORBRENA",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "lorlatinib",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "PFE",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "lorlatinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"LORBRENA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "ALK/ROS1 tyrosine kinase inhibitor",
+  "drug_target": "ALK",
+  "fda_application_number": "NDA210868",
+  "schema_version": "1.0.0"
+}

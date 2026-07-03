@@ -1,0 +1,59 @@
+{
+  "slug": "erbitux",
+  "name": "ERBITUX",
+  "synonyms": [
+    "ERBITUX",
+    "cetuximab"
+  ],
+  "sponsor": {
+    "name": "Eli Lilly",
+    "ticker": "LLY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "ERBITUX",
+      "filters": {
+        "sponsor": "Eli Lilly"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "cetuximab",
+      "filters": {
+        "sponsor": "Eli Lilly"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "LLY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "cetuximab",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ERBITUX\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "EGFR monoclonal antibody",
+  "drug_target": "EGFR",
+  "fda_application_number": "BLA125084",
+  "schema_version": "1.0.0"
+}

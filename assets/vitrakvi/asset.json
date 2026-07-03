@@ -1,0 +1,102 @@
+{
+  "slug": "vitrakvi",
+  "name": "VITRAKVI",
+  "synonyms": [
+    "larotrectinib",
+    "LOXO-101"
+  ],
+  "sponsor": {
+    "name": "Bayer",
+    "ticker": "BAYRY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "VITRAKVI",
+      "filters": {
+        "sponsor": "Bayer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "larotrectinib",
+      "filters": {
+        "sponsor": "Bayer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "LOXO-101",
+      "filters": {
+        "sponsor": "Bayer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "BAYRY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "VITRAKVI",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "larotrectinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "LOXO-101",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"VITRAKVI\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"larotrectinib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"LOXO-101\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T09:00:52.922439",
+  "updated_at": "2026-03-21T09:00:52.922565",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "solid tumors",
+  "modality": "small molecule",
+  "mechanism_of_action": "TRK inhibitor",
+  "drug_target": "NTRK",
+  "drug_class_names": [
+    "TRK inhibitor",
+    "NTRK inhibitor",
+    "tumor-agnostic"
+  ],
+  "fda_application_number": "NDA211710",
+  "ema_product_slug": "vitrakvi",
+  "schema_version": "1.0.0"
+}

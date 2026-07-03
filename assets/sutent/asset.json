@@ -1,0 +1,59 @@
+{
+  "slug": "sutent",
+  "name": "SUTENT",
+  "synonyms": [
+    "SUTENT",
+    "sunitinib"
+  ],
+  "sponsor": {
+    "name": "Pfizer",
+    "ticker": "PFE",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "SUTENT",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "sunitinib",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "PFE",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "sunitinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"SUTENT\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "multi-kinase inhibitor",
+  "drug_target": "VEGFR/PDGFR",
+  "fda_application_number": "NDA021938",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,101 @@
+{
+  "slug": "tagrisso",
+  "name": "TAGRISSO",
+  "synonyms": [
+    "osimertinib",
+    "AZD9291"
+  ],
+  "sponsor": {
+    "name": "AstraZeneca",
+    "ticker": "AZN",
+    "cik": "0000901832",
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "TAGRISSO",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "osimertinib",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "AZD9291",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "AZN",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "TAGRISSO",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "osimertinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "AZD9291",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"TAGRISSO\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"osimertinib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"AZD9291\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [
+    "NCT02151981",
+    "NCT02296125"
+  ],
+  "status": "active",
+  "created_at": "2026-01-21T23:24:38.333645",
+  "updated_at": "2026-01-21T23:24:38.333781",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "NSCLC",
+  "modality": "small molecule",
+  "mechanism_of_action": "third-generation EGFR tyrosine kinase inhibitor",
+  "drug_target": "EGFR",
+  "drug_class_names": ["EGFR inhibitor", "EGFR TKI"],
+  "fda_application_number": "NDA208065",
+  "ema_product_slug": "tagrisso",
+  "schema_version": "1.0.0"
+}

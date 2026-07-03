@@ -1,0 +1,59 @@
+{
+  "slug": "tafinlar",
+  "name": "TAFINLAR",
+  "synonyms": [
+    "TAFINLAR",
+    "dabrafenib"
+  ],
+  "sponsor": {
+    "name": "Novartis",
+    "ticker": "NVS",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "TAFINLAR",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "dabrafenib",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "NVS",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "dabrafenib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"TAFINLAR\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "BRAF kinase inhibitor",
+  "drug_target": "BRAF",
+  "fda_application_number": "NDA202806",
+  "schema_version": "1.0.0"
+}

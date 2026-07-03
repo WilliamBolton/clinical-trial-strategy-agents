@@ -1,0 +1,103 @@
+{
+  "slug": "xalkori",
+  "name": "XALKORI",
+  "synonyms": [
+    "crizotinib",
+    "PF-02341066"
+  ],
+  "sponsor": {
+    "name": "Pfizer",
+    "ticker": "PFE",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "XALKORI",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "crizotinib",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "PF-02341066",
+      "filters": {
+        "sponsor": "Pfizer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "PFE",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "XALKORI",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "crizotinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "PF-02341066",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"XALKORI\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"crizotinib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"PF-02341066\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T07:14:50.832158",
+  "updated_at": "2026-03-21T07:14:50.832295",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "NSCLC",
+  "modality": "small molecule",
+  "mechanism_of_action": "ALK/ROS1/MET inhibitor",
+  "drug_target": "ALK",
+  "drug_class_names": [
+    "ALK inhibitor",
+    "ALK TKI",
+    "ROS1 inhibitor",
+    "MET inhibitor"
+  ],
+  "fda_application_number": "NDA202570",
+  "ema_product_slug": "xalkori",
+  "schema_version": "1.0.0"
+}

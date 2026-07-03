@@ -1,0 +1,59 @@
+{
+  "slug": "nexavar",
+  "name": "NEXAVAR",
+  "synonyms": [
+    "NEXAVAR",
+    "sorafenib"
+  ],
+  "sponsor": {
+    "name": "Bayer",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "NEXAVAR",
+      "filters": {
+        "sponsor": "Bayer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "sorafenib",
+      "filters": {
+        "sponsor": "Bayer"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "Bayer",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "sorafenib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"NEXAVAR\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "multi-kinase inhibitor",
+  "drug_target": "VEGFR/RAF",
+  "fda_application_number": "NDA021923",
+  "schema_version": "1.0.0"
+}

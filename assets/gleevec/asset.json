@@ -1,0 +1,123 @@
+{
+  "slug": "gleevec",
+  "name": "GLEEVEC",
+  "synonyms": [
+    "imatinib",
+    "STI571",
+    "imatinib mesylate"
+  ],
+  "sponsor": {
+    "name": "Novartis",
+    "ticker": "NVS",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "GLEEVEC",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "imatinib",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "STI571",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "imatinib mesylate",
+      "filters": {
+        "sponsor": "Novartis"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "NVS",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "GLEEVEC",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "imatinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "STI571",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "imatinib mesylate",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"GLEEVEC\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"imatinib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"STI571\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"imatinib mesylate\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T02:26:51.812664",
+  "updated_at": "2026-03-21T02:26:51.812819",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "CML",
+  "modality": "small molecule",
+  "mechanism_of_action": "BCR-ABL tyrosine kinase inhibitor",
+  "drug_target": "BCR-ABL",
+  "drug_class_names": [
+    "BCR-ABL inhibitor",
+    "KIT inhibitor",
+    "TKI"
+  ],
+  "fda_application_number": "NDA021588",
+  "ema_product_slug": "glivec",
+  "schema_version": "1.0.0"
+}

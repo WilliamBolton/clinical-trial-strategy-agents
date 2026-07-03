@@ -1,0 +1,122 @@
+{
+  "slug": "alecensa",
+  "name": "ALECENSA",
+  "synonyms": [
+    "alectinib",
+    "CH5424802",
+    "RG7853"
+  ],
+  "sponsor": {
+    "name": "Roche",
+    "ticker": "RHHBY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "ALECENSA",
+      "filters": {
+        "sponsor": "Roche"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "alectinib",
+      "filters": {
+        "sponsor": "Roche"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "CH5424802",
+      "filters": {
+        "sponsor": "Roche"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "RG7853",
+      "filters": {
+        "sponsor": "Roche"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "RHHBY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ALECENSA",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "alectinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "CH5424802",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "RG7853",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ALECENSA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"alectinib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"CH5424802\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"RG7853\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T06:58:09.491346",
+  "updated_at": "2026-03-21T06:58:09.491494",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "NSCLC",
+  "modality": "small molecule",
+  "mechanism_of_action": "ALK inhibitor",
+  "drug_target": "ALK",
+  "drug_class_names": [
+    "ALK inhibitor",
+    "ALK TKI"
+  ],
+  "fda_application_number": "NDA208434",
+  "ema_product_slug": "alecensa",
+  "schema_version": "1.0.0"
+}

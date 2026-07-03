@@ -1,0 +1,122 @@
+{
+  "slug": "venclexta",
+  "name": "VENCLEXTA",
+  "synonyms": [
+    "venetoclax",
+    "ABT-199",
+    "GDC-0199"
+  ],
+  "sponsor": {
+    "name": "AbbVie",
+    "ticker": "ABBV",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "VENCLEXTA",
+      "filters": {
+        "sponsor": "AbbVie"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "venetoclax",
+      "filters": {
+        "sponsor": "AbbVie"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "ABT-199",
+      "filters": {
+        "sponsor": "AbbVie"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "GDC-0199",
+      "filters": {
+        "sponsor": "AbbVie"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "ABBV",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "VENCLEXTA",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "venetoclax",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ABT-199",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "GDC-0199",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"VENCLEXTA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"venetoclax\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ABT-199\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"GDC-0199\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T06:33:05.357087",
+  "updated_at": "2026-03-21T06:33:05.357311",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "CLL",
+  "modality": "small molecule",
+  "mechanism_of_action": "BCL-2 inhibitor",
+  "drug_target": "BCL-2",
+  "drug_class_names": [
+    "BCL-2 inhibitor",
+    "BH3 mimetic"
+  ],
+  "fda_application_number": "NDA208573",
+  "ema_product_slug": "venclyxto",
+  "schema_version": "1.0.0"
+}

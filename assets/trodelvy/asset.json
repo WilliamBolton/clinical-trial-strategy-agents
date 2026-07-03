@@ -1,0 +1,59 @@
+{
+  "slug": "trodelvy",
+  "name": "TRODELVY",
+  "synonyms": [
+    "TRODELVY",
+    "sacituzumab govitecan"
+  ],
+  "sponsor": {
+    "name": "Gilead",
+    "ticker": "GILD",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "TRODELVY",
+      "filters": {
+        "sponsor": "Gilead"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "sacituzumab govitecan",
+      "filters": {
+        "sponsor": "Gilead"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "GILD",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "sacituzumab govitecan",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"TRODELVY\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "antibody-drug conjugate",
+  "drug_target": "Trop-2",
+  "fda_application_number": "BLA761115",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,123 @@
+{
+  "slug": "enhertu",
+  "name": "ENHERTU",
+  "synonyms": [
+    "trastuzumab deruxtecan",
+    "T-DXd",
+    "DS-8201"
+  ],
+  "sponsor": {
+    "name": "Daiichi Sankyo",
+    "ticker": "DSNKY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "ENHERTU",
+      "filters": {
+        "sponsor": "Daiichi Sankyo"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "trastuzumab deruxtecan",
+      "filters": {
+        "sponsor": "Daiichi Sankyo"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "T-DXd",
+      "filters": {
+        "sponsor": "Daiichi Sankyo"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "DS-8201",
+      "filters": {
+        "sponsor": "Daiichi Sankyo"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "DSNKY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ENHERTU",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "trastuzumab deruxtecan",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "T-DXd",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "DS-8201",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ENHERTU\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"trastuzumab deruxtecan\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"T-DXd\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"DS-8201\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T05:19:33.743527",
+  "updated_at": "2026-03-21T05:19:33.743684",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "HER2+ solid tumors",
+  "modality": "biologic",
+  "mechanism_of_action": "HER2-targeted antibody-drug conjugate",
+  "drug_target": "HER2",
+  "drug_class_names": [
+    "HER2 ADC",
+    "antibody-drug conjugate",
+    "anti-HER2 ADC"
+  ],
+  "fda_application_number": "BLA761139",
+  "ema_product_slug": "enhertu",
+  "schema_version": "1.0.0"
+}

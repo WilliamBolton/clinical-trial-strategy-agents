@@ -1,0 +1,59 @@
+{
+  "slug": "imbruvica",
+  "name": "IMBRUVICA",
+  "synonyms": [
+    "IMBRUVICA",
+    "ibrutinib"
+  ],
+  "sponsor": {
+    "name": "Janssen",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "IMBRUVICA",
+      "filters": {
+        "sponsor": "Janssen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "ibrutinib",
+      "filters": {
+        "sponsor": "Janssen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "Janssen",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ibrutinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"IMBRUVICA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "BTK inhibitor",
+  "drug_target": "BTK",
+  "fda_application_number": "NDA205552",
+  "schema_version": "1.0.0"
+}

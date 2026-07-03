@@ -1,0 +1,59 @@
+{
+  "slug": "kyprolis",
+  "name": "KYPROLIS",
+  "synonyms": [
+    "KYPROLIS",
+    "carfilzomib"
+  ],
+  "sponsor": {
+    "name": "Amgen",
+    "ticker": "AMGN",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "KYPROLIS",
+      "filters": {
+        "sponsor": "Amgen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "carfilzomib",
+      "filters": {
+        "sponsor": "Amgen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "AMGN",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "carfilzomib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"KYPROLIS\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "proteasome inhibitor",
+  "drug_target": "proteasome",
+  "fda_application_number": "NDA202714",
+  "schema_version": "1.0.0"
+}

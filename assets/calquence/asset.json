@@ -1,0 +1,101 @@
+{
+  "slug": "calquence",
+  "name": "CALQUENCE",
+  "synonyms": [
+    "acalabrutinib",
+    "ACP-196"
+  ],
+  "sponsor": {
+    "name": "AstraZeneca",
+    "ticker": "AZN",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "CALQUENCE",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "acalabrutinib",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "ACP-196",
+      "filters": {
+        "sponsor": "AstraZeneca"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "AZN",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "CALQUENCE",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "acalabrutinib",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "ACP-196",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"CALQUENCE\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"acalabrutinib\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ACP-196\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T05:48:21.604402",
+  "updated_at": "2026-03-21T05:48:21.604549",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "CLL",
+  "modality": "small molecule",
+  "mechanism_of_action": "BTK inhibitor",
+  "drug_target": "BTK",
+  "drug_class_names": [
+    "BTK inhibitor",
+    "Bruton tyrosine kinase inhibitor"
+  ],
+  "fda_application_number": "NDA210259",
+  "ema_product_slug": "calquence",
+  "schema_version": "1.0.0"
+}

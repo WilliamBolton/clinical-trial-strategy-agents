@@ -1,0 +1,143 @@
+{
+  "slug": "opdivo",
+  "name": "OPDIVO",
+  "synonyms": [
+    "nivolumab",
+    "BMS-936558",
+    "MDX1106"
+  ],
+  "sponsor": {
+    "name": "Bristol-Myers Squibb",
+    "ticker": "BMY",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "OPDIVO",
+      "filters": {
+        "sponsor": "Bristol-Myers Squibb"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "nivolumab",
+      "filters": {
+        "sponsor": "Bristol-Myers Squibb"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "BMS-936558",
+      "filters": {
+        "sponsor": "Bristol-Myers Squibb"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "MDX1106",
+      "filters": {
+        "sponsor": "Bristol-Myers Squibb"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "BMY",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "OPDIVO",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "nivolumab",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "BMS-936558",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "MDX1106",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"OPDIVO\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"nivolumab\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"BMS-936558\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"MDX1106\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "CHECKMATE",
+      "filters": {
+        "sponsor": "Bristol-Myers Squibb"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "CA209",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "CheckMate nivolumab",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T00:59:50.947811",
+  "updated_at": "2026-03-21T00:59:50.947966",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "melanoma",
+  "modality": "biologic",
+  "mechanism_of_action": "PD-1 monoclonal antibody",
+  "drug_target": "PD-1",
+  "drug_class_names": [
+    "PD-1 inhibitor",
+    "checkpoint inhibitor",
+    "anti-PD-1"
+  ],
+  "fda_application_number": "BLA125554",
+  "ema_product_slug": "opdivo",
+  "schema_version": "1.0.0"
+}

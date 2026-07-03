@@ -1,0 +1,59 @@
+{
+  "slug": "adcetris",
+  "name": "ADCETRIS",
+  "synonyms": [
+    "ADCETRIS",
+    "brentuximab vedotin"
+  ],
+  "sponsor": {
+    "name": "Seagen",
+    "ticker": null,
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "ADCETRIS",
+      "filters": {
+        "sponsor": "Seagen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "brentuximab vedotin",
+      "filters": {
+        "sponsor": "Seagen"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "Seagen",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "brentuximab vedotin",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"ADCETRIS\" clinical trial",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "therapeutic_area": "oncology",
+  "mechanism_of_action": "antibody-drug conjugate",
+  "drug_target": "CD30",
+  "fda_application_number": "BLA125388",
+  "schema_version": "1.0.0"
+}

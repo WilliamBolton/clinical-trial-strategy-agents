@@ -1,0 +1,137 @@
+{
+  "slug": "keytruda",
+  "name": "KEYTRUDA",
+  "synonyms": [
+    "pembrolizumab",
+    "MK-3475",
+    "lambrolizumab"
+  ],
+  "sponsor": {
+    "name": "Merck",
+    "ticker": "MRK",
+    "cik": null,
+    "aliases": []
+  },
+  "seed_queries": [
+    {
+      "source": "clinicaltrials",
+      "query": "KEYTRUDA",
+      "filters": {
+        "sponsor": "Merck"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "pembrolizumab",
+      "filters": {
+        "sponsor": "Merck"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "MK-3475",
+      "filters": {
+        "sponsor": "Merck"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "lambrolizumab",
+      "filters": {
+        "sponsor": "Merck"
+      },
+      "enabled": true
+    },
+    {
+      "source": "sec",
+      "query": "MRK",
+      "filters": {
+        "form_type": "10-K,10-Q,8-K"
+      },
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "KEYTRUDA",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "pembrolizumab",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "MK-3475",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "openalex",
+      "query": "lambrolizumab",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"KEYTRUDA\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"pembrolizumab\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"MK-3475\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "gdelt",
+      "query": "\"lambrolizumab\" clinical trial",
+      "filters": {},
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "KEYNOTE",
+      "filters": {
+        "sponsor": "Merck"
+      },
+      "enabled": true
+    },
+    {
+      "source": "clinicaltrials",
+      "query": "KEYNOTE pembrolizumab",
+      "filters": {},
+      "enabled": true
+    }
+  ],
+  "nct_ids": [],
+  "status": "active",
+  "created_at": "2026-03-21T00:27:44.576779",
+  "updated_at": "2026-03-21T00:27:44.576952",
+  "description": null,
+  "therapeutic_area": "oncology",
+  "indication": "melanoma",
+  "modality": "biologic",
+  "mechanism_of_action": "PD-1 monoclonal antibody",
+  "drug_target": "PD-1",
+  "drug_class_names": [
+    "PD-1 inhibitor",
+    "checkpoint inhibitor",
+    "anti-PD-1"
+  ],
+  "fda_application_number": "BLA125514",
+  "ema_product_slug": "keytruda",
+  "schema_version": "1.0.0"
+}

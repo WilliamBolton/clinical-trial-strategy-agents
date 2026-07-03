@@ -1,0 +1,29 @@
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+Licensed under CC BY-NC 4.0.
+
+This work — both the source code in this repository and the accompanying dataset
+(published separately at https://huggingface.co/datasets/WillBolton/oncology-trial-strategy)
+— is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License.
+
+SPDX-License-Identifier: CC-BY-NC-4.0
+
+You are free to:
+  • Share  — copy and redistribute the material in any medium or format
+  • Adapt  — remix, transform, and build upon the material
+
+Under the following terms:
+  • Attribution   — You must give appropriate credit, provide a link to the license,
+                    and indicate if changes were made.
+  • NonCommercial — You may not use the material for commercial purposes.
+  • No additional restrictions — You may not apply legal terms or technological
+                    measures that legally restrict others from doing anything the
+                    license permits.
+
+The full legal code is available at:
+  https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Disclaimer: This dataset and code are provided for research only, "as is", without
+warranty of any kind. They are not intended for clinical, regulatory, diagnostic, or
+investment use. Data are derived from public sources (ClinicalTrials.gov, FDA, EMA,
+SEC EDGAR, CMS, SEER); please also observe each source's own terms and attribution.
