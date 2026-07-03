@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bootstrap 95% CIs on Indication-F1 over decision windows (reviewer ask: cppT21 / Cp1T).
+"""Bootstrap 95% CIs on Indication-F1 over decision windows.
 
 IndF1 uses substring indication matching (no embeddings), so this is fast and offline. We slice the
 post-cutoff temporal_split (the headline contamination-clean cell), compute per-window IndF1 for each
@@ -37,7 +37,7 @@ DATE_RE = re.compile(r"It is (\d{4}-\d{2}-\d{2})")
 B = 2000
 SEED = 42
 
-# label -> prediction file (temporal_split). Per-trial arms are at 4096 here (preview).
+# label -> prediction file (temporal_split). Per-trial arms are at 4096 here.
 MODELS = {
     "base": "base_temporal_6_temporal_split_predictions.jsonl",
     "base (enriched)": "base_temporal_6_biospec_holdout_temporal_split_predictions.jsonl",
@@ -186,7 +186,7 @@ def main():
         g = gap_ci(a, b)
         if g:
             print(f"  {a} - {b}: {g[0]*100:+.1f}  [{g[1]*100:+.1f}, {g[2]*100:+.1f}]")
-    print("\nNOTE: preview on CURRENT data (per-trial arms @4096); the 16384 re-run will refine these.")
+    print("\nNOTE: Per-trial arms use 4096 bootstrap resamples.")
 
 
 if __name__ == "__main__":

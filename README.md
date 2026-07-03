@@ -43,12 +43,12 @@ publisher content; only derived, public-source fields ship).
 ## Install
 
 ```bash
-uv sync --extra analysis          # scoring / figures (CPU)
-uv sync --extra train             # + QLoRA training deps (GPU)   [see pyproject 'train' extra]
+uv sync --extra analysis          # scoring / figures + dataset tooling (CPU)
 ```
 
 Scoring uses OpenAI `text-embedding-3-small` for the indication matcher (τ=0.62), so set
-`OPENAI_API_KEY` before running the scorers/figures.
+`OPENAI_API_KEY` before running the scorers/figures. Training (`scripts/finetune_temporal.sh`) and
+vLLM-based eval additionally need a GPU with `peft`, `trl`, and `vllm` installed.
 
 ## Reproduce
 

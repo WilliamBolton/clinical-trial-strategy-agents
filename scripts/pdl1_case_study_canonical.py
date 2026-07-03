@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""PD-L1 biomarker case study (rebuts reviewer JnzM: "none of the agents reproduced the
-biomarker-enrichment decision involving PD-L1").
+"""PD-L1 biomarker case study.
+
+Research question: did any agent reproduce the PD-L1 biomarker-enrichment decision?
 
 At the 1L NSCLC decision points for Keytruda (KEYNOTE-024 — PD-L1 TPS>=50% selected, SUCCEEDED)
 and Opdivo (CheckMate-026 — all-comers, FAILED), print the ground-truth indication and each model's
 predicted indication for that window, flagging whether the prediction expresses PD-L1 selection.
 
-Run: uv run python scripts/pdl1_case_study.py
+Run: uv run python scripts/pdl1_case_study_canonical.py
 """
 from __future__ import annotations
 import ast, json, re
@@ -101,7 +102,7 @@ def main():
             pdl1 = "YES" if PDL1.search(joined) else "no"
             print(f"  {lbl:16}{joined:52}{pdl1:>7}")
         print()
-    print("Reviewer JnzM: 'none of the agents reproduced the PD-L1 biomarker-enrichment decision.'")
+    print("Which models reproduced the PD-L1 biomarker-enrichment decision?")
     print("This table shows which models DO express PD-L1 selection at the decision point.")
 
 

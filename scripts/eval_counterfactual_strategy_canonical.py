@@ -41,8 +41,7 @@ from trial_data.storage.layout import StorageLayout
 BIO = re.compile(r"pd-?l1|egfr|\balk\b|her2|braf|kras|\bmsi\b|brca|\btmb\b|t790m|g12c|v600", re.I)
 PRED_DIR = Path("data/derived/eval_canonical")
 BASE_DIR = Path("data/derived/eval_baselines")
-# PAPER-CONSISTENT arm set (corrected per-trial arms, match Table 1). Supersedes the old
-# elig / elig_rl arms this probe used pre-correction.
+# PAPER-CONSISTENT arm set (corrected per-trial arms, match Table 1).
 MODELS = {
     "base-qwen": (PRED_DIR, "base_temporal_6_biospec_holdout_{h}_predictions.jsonl"),
     "BC": (PRED_DIR, "temporal_6_len16k_holdout_{h}_predictions.jsonl"),

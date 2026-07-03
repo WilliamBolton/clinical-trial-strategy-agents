@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate appendix per-dimension + Pareto figures from canonical all_metrics_embedding.json."""
+"""Regenerate appendix per-dimension + Pareto figures from canonical all_metrics_canonical.json."""
 import json
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import numpy as np
 d=json.load(open("results/all_metrics_canonical.json"))
-OUT=[Path("docs/paper/camera_ready_submission/figures_canonical"),Path("figures_canonical")]
+OUT=[Path("figures_canonical")]
 for o in OUT: o.mkdir(parents=True,exist_ok=True)
 DISP={"PT-IQL":"IQL","SFT":"BC","RW-BC":"RW-BC","LR-BC":"LR-BC","base":"Qwen-2.5-7B","gemini":"Gemini","claude":"Claude","gpt-5.4":"GPT-5.4"}
 COL={"PT-IQL":"#0b3d1f","RW-BC":"#41ab5d","LR-BC":"#1b6e3a","SFT":"#a8d5a2","base":"#9d9d9d","gemini":"#f5b300","claude":"#fc8d59","gpt-5.4":"#2563eb"}

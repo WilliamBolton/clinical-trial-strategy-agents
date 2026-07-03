@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""In-context ONLINE-ADAPTATION probe (Task 6 / conference_prep_todo 2D).
+"""In-context ONLINE-ADAPTATION probe.
 
 TEST-TIME protocol, orthogonal to the offline IQL/AWR training method: take an
 ALREADY-trained adapter and measure how much it adapts when the ground-truth
@@ -15,10 +15,10 @@ measure ADAPTATION, not error accumulation. Two arms, same adapter:
 
 Held-out drug with many windows (default tagrisso). Start from a trained adapter
 (rl/irl/sft). Deliverable = adaptation curve data (per-step IndF1 / Strict F1)
-as CSV; figures are Phase 5, not here.
+as CSV; (figures produced separately).
 
 Two modes:
-  ROLLOUT (needs H100 + vLLM; GATED — do not launch without an explicit go):
+  ROLLOUT (needs a GPU + vLLM):
       uv run python scripts/autoregressive/rollout_online_adaptation.py \
           --drug tagrisso --method rl
   SCORE (CPU, no GPU; produces the CSV from rollout outputs):

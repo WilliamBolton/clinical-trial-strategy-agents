@@ -46,7 +46,7 @@ BASE_DIR = Path("data/derived/eval_baselines")
 # PAPER-CONSISTENT arm set: the corrected PER-TRIAL reward arms, matching Table 1 exactly.
 # RW-BC = biospec (per-trial specified reward, Eq. 1 — CheckMate gets the MINIMUM, not the old
 # window-pooled weight-3.0). LR-BC = biolearn (per-trial learned). IQL = bioiql (single
-# value-based). These SUPERSEDE the old rl/irl/iql_g095 arms the probe used pre-correction.
+# value-based).
 MODELS = {
     "base-qwen": (PRED_DIR, "base_temporal_6_biospec_holdout_{h}_predictions.jsonl"),
     "BC": (PRED_DIR, "temporal_6_len16k_holdout_{h}_predictions.jsonl"),

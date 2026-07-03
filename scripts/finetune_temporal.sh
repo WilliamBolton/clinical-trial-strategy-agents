@@ -5,14 +5,14 @@
 #   1. SFT (behavioral cloning): all examples equal weight
 #   2. RL (reward-weighted): examples weighted by approval/revenue/patient outcomes
 #
-# Prerequisites on Nebius VM:
+# Prerequisites (a CUDA GPU, >=1x A100/H100):
 #   pip install unsloth transformers datasets peft accelerate bitsandbytes
 #
 # Usage:
 #   # Generate training data first (on any machine):
 #   uv run trial-data prepare-finetuning --mode temporal_6 --held-out tagrisso
 #
-#   # Then train (on Nebius H100/H200):
+#   # Then train (single GPU):
 #   bash scripts/finetune_temporal.sh
 #
 # Expected: ~30 min per split on H100

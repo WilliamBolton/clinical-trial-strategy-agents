@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Evaluate fine-tuned + base Qwen with vLLM and JSON-schema constrained decoding.
 
-Replaces eval_finetuned_temporal.sh's HF-based generation. Uses:
+Generates next-window portfolio predictions with vLLM. Uses:
   - vLLM (production inference engine, much better than HF .generate)
   - LoRA support (LoRARequest per adapter, 1 base model in memory)
   - guided_decoding with our 14-field JSON schema (forces valid output)
-
-Same in/out format as the bash script, so aggregate_finetuned.py works unchanged.
 
 Usage:
     SPLITS_FILTER=imbruvica python scripts/eval_with_vllm.py
@@ -166,7 +164,7 @@ def main() -> None:
     # base on the biomarker-ENRICHED test prompts (fair "FT input minus fine-tuning" control).
     extra_base = os.environ.get("EXTRA_BASE_SPLITS", "").replace(",", " ").split()
     if os.environ.get("ONLY_EXTRA") == "1":
-        # Use exactly the provided splits (no built-in default lists) — for the canonical run.
+        # Use exactly the provided splits (no built-in default lists).
         finetuned = extra
         base = extra_base
     else:

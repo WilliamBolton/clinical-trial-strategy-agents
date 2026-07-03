@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the CANONICAL fine-tuning dataset for the final training+eval round.
+"""Generate the fine-tuning dataset (all four arms from one consistent episode build).
 
 All four arms are generated from ONE fresh, internally-consistent episode build, so every arm
 shares the same windows per holdout (no cross-arm drift) and one BIO_ENRICH state (no

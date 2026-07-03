@@ -43,7 +43,7 @@ for arm,lab,c in ARMS:
                 if "trials" not in pred:pred={"trials":[]}
                 s=indf1(pred,gt); byidx.setdefault(r.get("window_idx",0),[]).append(s)
     traj[arm]=byidx
-OUT=[Path("docs/paper/camera_ready_submission/figures_canonical"),Path("figures_canonical")]
+OUT=[Path("figures_canonical")]
 for o in OUT:o.mkdir(parents=True,exist_ok=True)
 # --- summary: static vs AR ---
 labs=[l for _,l,_ in ARMS];cols=[c for _,_,c in ARMS];x=np.arange(len(ARMS));w=0.38

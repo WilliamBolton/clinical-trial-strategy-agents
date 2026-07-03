@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Per-split figure from canonical persplit_canonical.json (== Table 2). Replaces stale fig3_per_split."""
+"""Per-split figure from canonical persplit_canonical.json (== Table 2)."""
 import json
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 import numpy as np
 d=json.load(open("results/persplit_canonical.json"))
-OUT=[Path("docs/paper/camera_ready_submission/figures_canonical"),Path("figures_canonical")]
+OUT=[Path("figures_canonical")]
 for o in OUT: o.mkdir(parents=True,exist_ok=True)
 SPL=["tagrisso","gleevec","imbruvica","keytruda","opdivo","astrazeneca","checkpoint","temporal_split"]
 # (data-key, display-label, color)

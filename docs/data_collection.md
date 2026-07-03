@@ -1,9 +1,8 @@
 # Data collection pipeline
 
 > Engineering detail behind how the dataset was scraped and assembled.
-> [`data.md`](data.md) covers what the dataset *is* (sources, splits, schema);
-> this doc covers *how* it was built. A writing agent can use this as the
-> source for a Methods § "Data construction" paragraph.
+> [`dataset_provenance.md`](dataset_provenance.md) covers what the dataset *is*
+> (episodes, arms, holdouts, counts); this doc covers *how* it was built.
 
 ---
 
@@ -19,7 +18,7 @@ Each config fixes:
 * A list of `seed_queries` — `(source, query, filters)` tuples that tell each
   collector what to ask for. e.g. `(clinicaltrials, "osimertinib", sponsor=AstraZeneca)`.
 
-For 47 drug programs we hand-curated these configs. Synonyms in particular
+For 45 drug programs we hand-curated these configs. Synonyms in particular
 matter: a single drug appears in CT.gov as the brand name, in publications as
 the INN, in early-stage SEC filings as a development code, and in patents under
 yet another internal code. The synonyms list is what lets each collector find
@@ -205,34 +204,7 @@ window in which the approval letter was issued.
 
 ---
 
-## 8. Strategic-edge agentic pipeline
-
-Although the temporal-RL benchmark in this paper does not use lineage edges,
-the same data substrate supports a separate four-phase agentic lineage builder
-(`src/trial_data/agents/agentic_lineage.py`, `build_lineage`):
-
-1. **Phase 1 — Document evidence.** A sub-agent (`gpt-5.4`,
-   `reasoning=high`) reads every multi-trial document (FDA review, EMA EPAR,
-   SEC filing) in full and answers, per trial-pair, whether the document
-   describes a strategic connection. Per-document readings are cached.
-2. **Phase 2 — Web search.** For sponsor trials that look orphan after
-   Phase 1, the agent runs targeted web searches (OpenAI search / Tavily
-   backends) to find missing rationale.
-3. **Phase 3 — Strategic inference.** Three parallel `gpt-5.4` calls see all
-   sponsor-trial summaries and propose cross-program connections from program
-   structure alone — catches links that documents don't explicitly state.
-4. **Phase 4 — Holistic review.** An orchestrator LLM reviews every Phase 1–3
-   finding and assembles the final edge list, with the option to read
-   additional documents on demand.
-
-All phases are content-hash-cached: re-runs on unchanged inputs cost zero
-LLM tokens. The pipeline is included in this codebase because it produced the
-property-graph used in the original lineage paper; the temporal benchmark
-treats the trial set as edge-free and is independent of these outputs.
-
----
-
-## 9. Pipeline orchestration
+## 8. Pipeline orchestration
 
 A single command runs the whole pipeline for a program:
 
@@ -249,21 +221,13 @@ content-hash keyed, and a re-run on already-collected data finishes in
 
 ---
 
-## 10. Engineering scale
+## 9. Engineering scale
 
-Measured on the current corpus (45 programs with built derived graphs, 47
-programs configured in total):
+Measured on the current corpus (45 drug programs):
 
-* **Raw fetches:** 31,737 stored fetches across the 21 sources.
+* **Raw fetches:** 31,737 stored fetches across the 21 source collectors.
 * **Raw storage footprint:** 3.6 GB on disk (after content-hash dedup;
   PDFs and SEC HTML dominate the tail).
-* **Trial nodes (graph):** 9,400 across the 45 built programs — sponsor
-  trials, comparator trials, and competitor-landscape trials combined.
-* **Document nodes (graph):** 1,378 regulatory / publication documents with
-  extracted text used by downstream LLM agents and by the L3 tool baseline.
-* **Strategic edges (graph):** 2,021 lineage edges produced by the agentic
-  pipeline. Not used by the temporal RL benchmark; produced for the
-  separate lineage paper.
 
 The collection effort itself was substantially driven by per-source quirks:
 authentication for SEC EDGAR, paginated DOC v2 calls for GDELT, retry logic
@@ -274,35 +238,3 @@ None of this is novel research, but it is what allows the eventual benchmark
 to be built from primary sources rather than from a pre-curated
 intermediate dataset.
 
----
-
-## 11. What a Methods paragraph could say
-
-A 6-8 sentence paragraph could be assembled from the above:
-
-> *We assembled the benchmark from 21 public-source collectors covering
-> trial registries (ClinicalTrials.gov, AACT), regulatory documents
-> (Drugs@FDA reviews, EMA EPARs, OpenFDA, DailyMed, FDA designations),
-> sponsor financial filings (SEC EDGAR 10-K / 10-Q / 6-K / 20-F), market
-> signals (CMS Part D claims, daily stock prices), literature (OpenAlex,
-> PubMed), news (GDELT), guidelines (ESMO), patents (PatentsView), and
-> chemistry (PubChem). Each collector is rate-limited per its source's
-> published policy and writes immutable, content-addressed raw fetches
-> (SHA-256-keyed) under per-program / per-fetch-date partitions, with a
-> URL-level dedup index to make re-collection cheap. From the raw bytes we
-> derive Pydantic-validated `TrialNormalized` records, document text via
-> source-specific parsers (`pdfminer.six` for FDA / EMA PDFs, HTML
-> extraction for SEC filings, SPL XML for DailyMed), per-trial competitive
-> snapshots evaluated as-of each trial's start date, and structured
-> quarterly-revenue entries extracted from SEC filings by an LLM-based
-> `RevenueExtractor`. FDA approvals are linked to pivotal CT.gov trials by
-> NCT-ID regex plus a sponsor-scoped trial-acronym map applied to review
-> PDFs (`approval_linker.py`). For 45 built drug programs (47 configured),
-> the resulting raw corpus is 31,737 stored fetches (3.6 GB after
-> content-hash dedup), yielding 9,400 trial nodes and 1,378 regulatory /
-> publication document nodes with extracted text — the substrate from
-> which decision windows and reward signals are constructed.*
-
-The agent should adapt this to the host paper's voice and citation style;
-this version is dense by design so a writer can shorten without losing
-specifics.

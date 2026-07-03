@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CANONICAL headline figure. Same plotting as make_headline_v4.py, but every model
+"""CANONICAL headline figure. Every model
 (FT arms, base, frontier agents, GPT-5.4 state, random) is scored against the SAME
 canonical enriched GT joined by decision_date — so the figure matches the verified
 Table 1 (results/all_metrics_canonical.json). Outputs to figures_canonical/.
@@ -19,8 +19,7 @@ BL = Path("data/derived/eval_baselines")
 OLD = Path("data/derived/eval_finetuned_temporal")  # random baseline only
 CANON = Path("data/finetuning_canonical_enriched")
 OLDDATA = Path("data/finetuning")
-OUT = Path("docs/paper/camera_ready_submission/figures_canonical"); OUT.mkdir(parents=True, exist_ok=True)
-Path("figures_canonical").mkdir(exist_ok=True)
+OUT = Path("figures_canonical"); OUT.mkdir(parents=True, exist_ok=True)
 GPT5 = date(2025, 8, 31); DATE_RE = re.compile(r"It is (\d{4}-\d{2}-\d{2})")
 SPLITS = ["temporal_split", "tagrisso", "gleevec", "imbruvica", "keytruda", "opdivo", "astrazeneca", "checkpoint"]
 TAU = 0.62
@@ -197,5 +196,4 @@ for row, (rk, sub, nlab) in enumerate([("full", f"(a) Full test set (n={NF})", N
     fig.text(0.02, 0.9 - row * 0.46, sub, fontsize=11, fontstyle="italic")
 for ext in ("png", "pdf"):
     fig.savefig(OUT / f"fig0_headline_v4.{ext}", dpi=150, bbox_inches="tight")
-    fig.savefig(Path("figures_canonical") / f"fig0_headline_v4.{ext}", dpi=150, bbox_inches="tight")
 print("WROTE", OUT / "fig0_headline_v4.pdf")

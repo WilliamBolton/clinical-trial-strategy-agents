@@ -42,7 +42,7 @@ def main():
         nt = export_jsonl(sp.train, out/"train.jsonl", context_level=2, reward_weights=weights)
         ne = export_jsonl(sp.test, out/"test.jsonl", context_level=2)
         wv = [weights[e.episode_id] for e in sp.train if e.episode_id in weights]
-        print(f"[{split}] bi700iql: train={nt} ({len(wv)} wt, mean_w={sum(wv)/len(wv):.2f}) test={ne}")
+        print(f"[{split}] bioiql: train={nt} ({len(wv)} wt, mean_w={sum(wv)/len(wv):.2f}) test={ne}")
     print("PT_IQL_GEN_DONE")
 
 if __name__ == "__main__":

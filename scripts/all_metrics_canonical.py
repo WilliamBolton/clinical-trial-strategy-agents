@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Canonical Table-1 metrics. Embedding-matched free-text + exact categorical,
 post-Aug-2025 cross-split eval. EVERY model (FT arms, base, frontier agents) is
-scored against the SAME canonical enriched GT, joined by decision_date — so the
-comparison is consistent even though FT/base preds carry canonical GT inline and
-agent preds carry the older GT.
+scored against the SAME canonical enriched GT, joined by decision_date. Predictions
+carry their ground-truth inline; scoring joins each prediction to its window and
+scores against that GT.
 
 Reads:
   FT/base preds : data/derived/eval_canonical/   (canonical adapters)

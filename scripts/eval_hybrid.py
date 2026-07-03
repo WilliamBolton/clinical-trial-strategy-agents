@@ -17,12 +17,12 @@ Two prompt modes (PROMPT_LEVEL env var):
     format, so caveat in the paper.
 
 Output: per-split prediction JSONLs with the same schema as the existing
-finetuned eval, so aggregate_finetuned can score them. Output dir is
+finetuned eval. Output dir is
 data/derived/eval_hybrid/ (L2) or data/derived/eval_hybrid_l0/ (L0).
 
 Defaults to post-cutoff episodes only. Override with POST_CUTOFF_ONLY=0.
 
-Usage (on H100):
+Usage:
     python scripts/eval_hybrid.py                       # L2 + retrieved
     PROMPT_LEVEL=0 python scripts/eval_hybrid.py        # L0 + retrieved
     POST_CUTOFF_ONLY=0 python scripts/eval_hybrid.py    # full set
@@ -91,7 +91,7 @@ RESULTS_DIR = os.environ.get(
 )
 
 # (training_objective_label, finetuning_split_prefix)
-# Enriched arms (2026-06-23): point at the per-trial enriched adapters. Each enriched split has its
+# Enriched arms: point at the per-trial enriched adapters. Each enriched split has its
 # own test.jsonl, so base_split_for is identity for them. Override via ADAPTERS_ENRICHED=1.
 if os.environ.get("ADAPTERS_ENRICHED") == "1":
     ADAPTERS = [

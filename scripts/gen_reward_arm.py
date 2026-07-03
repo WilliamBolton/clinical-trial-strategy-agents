@@ -3,7 +3,8 @@
 
 The training example is a WINDOW; reward enters as a per-window oversampling weight
 (the same {window_id: weight} seam RW-BC / offline-RL use). This script computes that
-weight from TRIAL-LEVEL signals instead of the buggy window-level pooled reward.
+weight from TRIAL-LEVEL signals: it uses a per-trial specified reward (attributed to
+the window in which each trial started).
 
 --reward selects the design:
   agg       window weight = clip(0.1,3, 0.5 + MEAN per-trial OUTCOME reward)
