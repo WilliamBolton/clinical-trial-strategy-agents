@@ -18,7 +18,6 @@ class StorageLayout:
             ├── events/<slug>/<event_id>.json
             ├── events/<slug>/_log.json
             ├── derived/<slug>/graph.json
-            ├── derived/<slug>/lineage.json
             └── cache/
                 ├── dedup.db
                 └── extractions/<type>/<key>.json
@@ -149,18 +148,6 @@ class StorageLayout:
     def graph_path(self, slug: str) -> Path:
         """Path for the asset graph."""
         return self.derived_slug_dir(slug) / "graph.json"
-
-    def lineage_path(self, slug: str) -> Path:
-        """Path for the lineage data."""
-        return self.derived_slug_dir(slug) / "lineage.json"
-
-    def enriched_lineage_path(self, slug: str) -> Path:
-        """Path for enriched lineage data."""
-        return self.derived_slug_dir(slug) / "lineage_v2.json"
-
-    def agentic_lineage_path(self, slug: str) -> Path:
-        """Path for agentic lineage data."""
-        return self.derived_slug_dir(slug) / "lineage_agentic.json"
 
     def snapshots_dir(self, slug: str) -> Path:
         """Snapshots directory for competitive landscape and timeline diffing."""

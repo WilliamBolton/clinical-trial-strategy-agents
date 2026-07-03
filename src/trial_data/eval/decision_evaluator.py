@@ -1,8 +1,10 @@
-"""Decision evaluator — builds (State, Action, Reward) episodes from lineage graphs
+"""Decision evaluator — builds temporal (State, Action, Reward) decision episodes
 and evaluates LLM ability to predict clinical development strategy decisions.
 
-Focused on indication + phase prediction: given a drug program's state at a point
-in time, can an LLM predict which indication and phase the sponsor pursued next?
+Segments a drug program's timeline into regular windows and asks: given the
+program state at the start of a window, which trials did the sponsor launch in
+that window? Each window becomes one episode used for evaluation, SFT/RL export,
+and reward modeling.
 """
 
 from __future__ import annotations
@@ -65,7 +67,7 @@ class IndicationAction(BaseModel):
     official_title: str | None = None  # CT.gov official_title (very detailed)
     phase: str  # "Phase 1", "Phase 2", "Phase 3", etc.
     treatment_setting: str | None = None  # "1L", "2L+", "adjuvant", etc.
-    relationship_type: str  # From lineage edge
+    relationship_type: str  # Always "temporal" for temporal-window episodes
     target_nct_id: str
     target_start_date: date | None = None
     target_acronym: str | None = None
@@ -137,7 +139,7 @@ class DecisionEpisode(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     episode_id: str
-    mode: str  # "edge", "wave", "sequential", "temporal"
+    mode: str  # "temporal"
     slug: str
     state: ProgramState
     action: IndicationAction
@@ -281,7 +283,6 @@ class ProgramData:
     asset: Asset
     trials: dict[str, TrialNormalized]
     sponsor_trials: dict[str, TrialNormalized]
-    edges: list[dict]
     outcomes: dict[str, dict]
     snapshots: dict[str, dict]
     revenue: list[dict] = field(default_factory=list)
@@ -303,16 +304,6 @@ def load_program_data(slug: str, layout: StorageLayout) -> ProgramData:
     sponsor_trials = {
         nct_id: t for nct_id, t in trials.items() if t.is_sponsor_trial
     }
-
-    # Load lineage edges
-    lineage_path = layout.agentic_lineage_path(slug)
-    edges: list[dict] = []
-    if lineage_path.exists():
-        lineage_data = json.loads(lineage_path.read_text())
-        if isinstance(lineage_data, dict) and "edges" in lineage_data:
-            edges = lineage_data["edges"]
-        elif isinstance(lineage_data, list):
-            edges = lineage_data
 
     # Load outcomes
     outcomes_path = layout.trial_outcomes_path(slug)
@@ -376,7 +367,6 @@ def load_program_data(slug: str, layout: StorageLayout) -> ProgramData:
         asset=asset,
         trials=trials,
         sponsor_trials=sponsor_trials,
-        edges=edges,
         outcomes=outcomes,
         snapshots=snapshots,
         revenue=revenue,
@@ -854,111 +844,6 @@ def _trial_summary_for_state(
     return summary
 
 
-def build_state(
-    data: ProgramData,
-    decision_date: date,
-    source_nct_ids: list[str],
-    target_nct_id: str,
-    context_level: int = 2,
-) -> ProgramState:
-    """Construct program state at a decision point.
-
-    context_level:
-        0 = no context (just drug name + date)
-        1 = minimal (trial list with phases/dates, no outcomes or landscape)
-        2 = full (outcomes, snapshots, competitors, epi, revenue)
-    """
-    completed: list[dict] = []
-    ongoing: list[dict] = []
-
-    if context_level >= 1:
-        for nct_id, trial in data.sponsor_trials.items():
-            if nct_id == target_nct_id:
-                continue  # Don't include the action we're predicting
-            if trial.start_date is None:
-                continue
-            if trial.start_date >= decision_date:
-                continue  # Future trial
-
-            pcd = trial.primary_completion_date
-            is_completed = pcd is not None and pcd < decision_date
-
-            if is_completed:
-                outcome = data.outcomes.get(nct_id) if context_level >= 2 else None
-                completed.append(
-                    _trial_summary_for_state(trial, outcome, include_outcome=context_level >= 2)
-                )
-            else:
-                ongoing.append(
-                    _trial_summary_for_state(trial, include_outcome=False)
-                )
-
-    # Triggering trials (source of the edge)
-    triggering: list[dict] = []
-    if context_level >= 1:
-        for src_id in source_nct_ids:
-            src_trial = data.trials.get(src_id)
-            if src_trial:
-                pcd = src_trial.primary_completion_date
-                is_completed = pcd is not None and pcd < decision_date
-                outcome = (
-                    data.outcomes.get(src_id)
-                    if context_level >= 2 and is_completed
-                    else None
-                )
-                t = _trial_summary_for_state(src_trial, outcome, include_outcome=is_completed)
-                if not is_completed:
-                    t["note"] = "interim data only — trial ongoing at decision date"
-                triggering.append(t)
-
-    # Snapshot data (context_level 2 only)
-    competitors: list[dict] = []
-    indication_alternatives: list[dict] = []
-    cross_indication: list[dict] = []
-    epi: dict | None = None
-    market_pos: str | None = None
-    prior_approvals: list[str] = []
-
-    snapshot_id = f"trial_start_{target_nct_id}"
-    if context_level >= 2 and snapshot_id in data.snapshots:
-        snap = data.snapshots[snapshot_id]
-        competitors = snap.get("competitors", [])[:15]
-        indication_alternatives = snap.get("indication_alternatives", [])
-        cross_indication = snap.get("cross_indication_trials", [])
-        epi = snap.get("epidemiology")
-        market_pos = snap.get("market_position")
-        prior_approvals = snap.get("prior_approvals", [])
-
-    # Revenue (context_level 2 only)
-    revenue_at_date: list[dict] = []
-    if context_level >= 2 and data.revenue:
-        for entry in data.revenue:
-            period = entry.get("period", "")
-            # Parse period like "Q1 2024" → rough date
-            rev_date = _parse_revenue_period(period)
-            if rev_date and rev_date < decision_date:
-                revenue_at_date.append(entry)
-        revenue_at_date = revenue_at_date[-8:]  # Last 2 years of quarters
-
-    return ProgramState(
-        decision_date=decision_date,
-        slug=data.slug,
-        drug_name=data.asset.name,
-        drug_mechanism=data.asset.mechanism_of_action,
-        drug_target=data.asset.drug_target,
-        completed_trials=completed,
-        ongoing_trials=ongoing,
-        prior_approvals=prior_approvals,
-        competitors=competitors,
-        indication_alternatives=indication_alternatives,
-        cross_indication_trials=cross_indication,
-        epidemiology=epi,
-        market_position=market_pos,
-        revenue_at_date=revenue_at_date,
-        triggering_trials=triggering,
-    )
-
-
 def _parse_revenue_period(period: str) -> date | None:
     """Parse revenue period string like 'Q1 2024' to approximate date."""
     try:
@@ -1303,274 +1188,24 @@ def _infer_treatment_setting(trial: TrialNormalized, edge: dict) -> str | None:
     return None
 
 
-def _build_action(trial: TrialNormalized, edge: dict) -> IndicationAction:
-    """Build an IndicationAction from a trial and its lineage edge."""
-    return IndicationAction(
-        indication=_extract_indication(trial),
-        brief_title=trial.brief_title,
-        official_title=trial.official_title,
-        phase=_extract_phase(trial),
-        treatment_setting=_infer_treatment_setting(trial, edge),
-        relationship_type=edge.get("relationship_type", "unknown"),
-        target_nct_id=trial.nct_id,
-        target_start_date=trial.start_date,
-        target_acronym=trial.acronym,
-    )
-
-
-def _build_outcome(nct_id: str, outcomes: dict[str, dict]) -> EpisodeOutcome | None:
-    """Build an EpisodeOutcome from the outcomes dict."""
-    od = outcomes.get(nct_id)
-    if not od:
-        return None
-    return EpisodeOutcome(
-        overall_outcome=od.get("overall_outcome") or od.get("cto_outcome"),
-        key_efficacy=od.get("key_efficacy", []),
-        regulatory_outcome=od.get("regulatory_outcome"),
-        stock_movement_pct=od.get("stock_movement_pct"),
-    )
-
-
-def build_edge_episodes(
-    data: ProgramData,
-    context_level: int = 2,
-    cutoff_date: date | None = None,
-) -> list[DecisionEpisode]:
-    """Build one episode per lineage edge."""
-    episodes = []
-    for edge in data.edges:
-        target_nct = edge.get("target_nct_id", "")
-        source_nct = edge.get("source_nct_id", "")
-        target_trial = data.trials.get(target_nct)
-        if not target_trial or not target_trial.start_date:
-            continue
-
-        decision_date = target_trial.start_date
-        state = build_state(
-            data, decision_date, [source_nct], target_nct,
-            context_level=context_level,
-        )
-        action = _build_action(target_trial, edge)
-        outcome = _build_outcome(target_nct, data.outcomes)
-
-        is_post_cutoff = cutoff_date is not None and decision_date > cutoff_date
-        edge_id = f"{source_nct}_{target_nct}"
-
-        episodes.append(DecisionEpisode(
-            episode_id=f"edge_{edge_id}",
-            mode="edge",
-            slug=data.slug,
-            state=state,
-            action=action,
-            outcome=outcome,
-            source_edge_ids=[edge_id],
-            snapshot_id=f"trial_start_{target_nct}",
-            is_post_cutoff=is_post_cutoff,
-        ))
-
-    return episodes
-
-
-def build_sequential_episodes(
-    data: ProgramData,
-    context_level: int = 2,
-    cutoff_date: date | None = None,
-) -> list[DecisionEpisode]:
-    """Build episodes only for edges where source completed before target started."""
-    all_episodes = build_edge_episodes(data, context_level, cutoff_date)
-    sequential = []
-    for ep in all_episodes:
-        source_nct = ep.source_edge_ids[0].split("_")[0] if ep.source_edge_ids else ""
-        source_trial = data.trials.get(source_nct)
-        target_trial = data.trials.get(ep.action.target_nct_id)
-        if not source_trial or not target_trial:
-            continue
-        src_pcd = source_trial.primary_completion_date
-        tgt_start = target_trial.start_date
-        if src_pcd and tgt_start and src_pcd < tgt_start:
-            ep_copy = ep.model_copy(update={"mode": "sequential"})
-            sequential.append(ep_copy)
-    return sequential
-
-
-def build_wave_episodes(
-    data: ProgramData,
-    window_months: int = 9,
-    context_level: int = 2,
-    cutoff_date: date | None = None,
-) -> list[DecisionEpisode]:
-    """Build episodes by clustering concurrent trial launches into waves."""
-    from datetime import timedelta
-
-    # Collect unique target trials from edges with their edge info
-    target_info: dict[str, list[dict]] = {}  # nct_id → [edges]
-    for edge in data.edges:
-        target_nct = edge.get("target_nct_id", "")
-        if target_nct not in target_info:
-            target_info[target_nct] = []
-        target_info[target_nct].append(edge)
-
-    # Sort by start date
-    dated_targets = []
-    for nct_id, edges in target_info.items():
-        trial = data.trials.get(nct_id)
-        if trial and trial.start_date:
-            dated_targets.append((trial.start_date, nct_id, edges))
-    dated_targets.sort(key=lambda x: x[0])
-
-    if not dated_targets:
-        return []
-
-    # Cluster into waves
-    window = timedelta(days=window_months * 30)
-    waves: list[list[tuple[date, str, list[dict]]]] = []
-    current_wave: list[tuple[date, str, list[dict]]] = [dated_targets[0]]
-
-    for item in dated_targets[1:]:
-        if item[0] - current_wave[0][0] <= window:
-            current_wave.append(item)
-        else:
-            waves.append(current_wave)
-            current_wave = [item]
-    waves.append(current_wave)
-
-    # Build one episode per wave
-    episodes = []
-    for wave_idx, wave in enumerate(waves):
-        if not wave:
-            continue
-
-        # Decision date = earliest start in wave
-        decision_date = wave[0][0]
-
-        # Collect all source NCTs from edges in this wave
-        all_source_ncts = set()
-        all_edge_ids = []
-        for _, nct_id, edges in wave:
-            for edge in edges:
-                src = edge.get("source_nct_id", "")
-                all_source_ncts.add(src)
-                all_edge_ids.append(f"{src}_{nct_id}")
-
-        state = build_state(
-            data, decision_date, list(all_source_ncts), wave[0][1],
-            context_level=context_level,
-        )
-
-        # Primary action = first trial in wave
-        primary_trial = data.trials.get(wave[0][1])
-        if not primary_trial:
-            continue
-        primary_action = _build_action(primary_trial, wave[0][2][0])
-
-        # Concurrent actions = remaining trials in wave
-        concurrent = []
-        for _, nct_id, edges in wave[1:]:
-            trial = data.trials.get(nct_id)
-            if trial:
-                concurrent.append(_build_action(trial, edges[0]))
-
-        outcome = _build_outcome(wave[0][1], data.outcomes)
-        is_post_cutoff = cutoff_date is not None and decision_date > cutoff_date
-
-        episodes.append(DecisionEpisode(
-            episode_id=f"wave_{wave_idx}",
-            mode="wave",
-            slug=data.slug,
-            state=state,
-            action=primary_action,
-            outcome=outcome,
-            concurrent_actions=concurrent,
-            source_edge_ids=all_edge_ids,
-            snapshot_id=f"trial_start_{wave[0][1]}",
-            is_post_cutoff=is_post_cutoff,
-        ))
-
-    return episodes
-
-
 def build_episodes(
     data: ProgramData,
-    mode: str = "edge",
+    mode: str = "temporal_6",
     context_level: int = 2,
     cutoff_date: date | None = None,
     wave_window: int = 9,
 ) -> list[DecisionEpisode]:
-    """Build episodes using the specified mode."""
-    if mode == "edge":
-        return build_edge_episodes(data, context_level, cutoff_date)
-    elif mode == "sequential":
-        return build_sequential_episodes(data, context_level, cutoff_date)
-    elif mode == "wave":
-        return build_wave_episodes(data, wave_window, context_level, cutoff_date)
-    elif mode.startswith("temporal"):
+    """Build temporal decision episodes for the given window mode.
+
+    Only temporal modes are supported: "temporal", "temporal_3", "temporal_6",
+    "temporal_12" (the trailing number is the window size in months).
+    """
+    if mode.startswith("temporal"):
         # Parse window from mode: "temporal", "temporal_3", "temporal_6", "temporal_12"
         parts = mode.split("_")
         window = int(parts[1]) if len(parts) > 1 else wave_window
         return build_temporal_episodes(data, window, context_level, cutoff_date)
-    else:
-        raise ValueError(f"Unknown episode mode: {mode}")
-
-
-# ── Candidate Generation ──
-
-
-def generate_candidates(
-    episode: DecisionEpisode,
-    data: ProgramData,
-    n: int = 4,
-) -> list[IndicationAction]:
-    """Generate candidate indications for ranking mode.
-
-    Always includes the correct answer plus alternatives from:
-    1. Future indications the sponsor eventually pursued
-    2. Competitor indications from the snapshot
-    """
-    import random
-
-    candidates = [episode.action]  # Always include correct answer
-
-    decision_date = episode.state.decision_date
-
-    # Future indications from edges not yet started
-    future_actions = []
-    for edge in data.edges:
-        target_nct = edge.get("target_nct_id", "")
-        if target_nct == episode.action.target_nct_id:
-            continue
-        trial = data.trials.get(target_nct)
-        if trial and trial.start_date and trial.start_date > decision_date:
-            action = _build_action(trial, edge)
-            # Avoid duplicates by indication
-            if not any(
-                normalize_indication(a.indication) == normalize_indication(action.indication)
-                and a.phase == action.phase
-                for a in candidates
-            ):
-                future_actions.append(action)
-
-    random.shuffle(future_actions)
-    for a in future_actions[: max(0, n - len(candidates))]:
-        candidates.append(a)
-
-    # Competitor indications from snapshot if we still need more
-    if len(candidates) < n and episode.state.indication_alternatives:
-        for alt in episode.state.indication_alternatives:
-            if len(candidates) >= n:
-                break
-            indication = alt.get("indication", "Unknown competitor indication")
-            # Create a synthetic action for the alternative
-            candidates.append(IndicationAction(
-                indication=indication,
-                phase="Phase 2",  # Default for alternatives
-                treatment_setting=None,
-                relationship_type="hypothetical",
-                target_nct_id="hypothetical",
-                target_start_date=None,
-            ))
-
-    random.shuffle(candidates)
-    return candidates[:n]
+    raise ValueError(f"Unknown episode mode: {mode!r} (only temporal modes are supported)")
 
 
 # ── Indication Normalization ──
@@ -2143,33 +1778,6 @@ def build_prediction_prompt(
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n".join(parts)}]
 
 
-def build_wave_prompt(
-    episode: DecisionEpisode,
-    context_level: int = 2,
-) -> list[dict[str, str]]:
-    """Build LLM messages for wave (multi-trial) prediction mode."""
-    system = (
-        "You are a pharmaceutical development strategist specializing in oncology. "
-        "Given the current state of a drug's clinical development program, predict "
-        "which trials the sponsor is likely to launch in the next 12 months.\n\n"
-        "Predict ALL concurrent decisions — sponsors often launch multiple trials.\n\n"
-        "Respond with JSON only:\n"
-        '{"trials": [{"indication": "...", "phase": "Phase X", '
-        '"treatment_setting": "...", "reasoning": "..."}]}'
-    )
-
-    # Reuse prediction prompt user content but swap the question
-    pred_msgs = build_prediction_prompt(episode, context_level)
-    user_content = pred_msgs[1]["content"]
-    user_content = user_content.replace(
-        "What indication and phase should the sponsor pursue next?",
-        "What trials should the sponsor launch in the next 12 months? "
-        "Predict all concurrent indication + phase decisions.",
-    )
-
-    return [{"role": "system", "content": system}, {"role": "user", "content": user_content}]
-
-
 _TEMPORAL_EXAMPLE_TRIAL = {
     "indication": "EGFR T790M+ NSCLC 2L+",
     "trial_description": (
@@ -2272,50 +1880,6 @@ def build_temporal_prompt(
         user_content = user_content.replace(
             "What indication and phase should the sponsor pursue next?",
             temporal_question,
-        )
-
-    return [{"role": "system", "content": system}, {"role": "user", "content": user_content}]
-
-
-def build_ranking_prompt(
-    episode: DecisionEpisode,
-    candidates: list[IndicationAction],
-    context_level: int = 2,
-) -> list[dict[str, str]]:
-    """Build LLM messages for ranking mode."""
-    system = (
-        "You are a pharmaceutical development strategist specializing in oncology. "
-        "Given the current state of a drug's clinical development program, rank the "
-        "candidate next moves from most to least likely.\n\n"
-        "Respond with JSON only:\n"
-        '{"rankings": [{"indication": "...", "phase": "...", "rank": 1, '
-        '"score": 0.0-1.0, "reasoning": "..."}]}'
-    )
-
-    pred_msgs = build_prediction_prompt(episode, context_level)
-    user_content = pred_msgs[1]["content"]
-
-    # Replace question with ranking task
-    candidate_list = "\n".join(
-        f"  {chr(65 + i)}. {c.indication} ({c.phase})"
-        + (f" — {c.treatment_setting}" if c.treatment_setting else "")
-        for i, c in enumerate(candidates)
-    )
-    ranking_section = (
-        f"## Candidate Next Moves\n{candidate_list}\n\n"
-        "## Question\nRank these candidates from most to least likely for the sponsor to pursue."
-    )
-    # Handle both L0 (no ## Question header) and L1/L2 (with header)
-    if "## Question\nWhat indication and phase" in user_content:
-        user_content = user_content.replace(
-            "## Question\nWhat indication and phase should the sponsor pursue next?",
-            ranking_section,
-        )
-    else:
-        # L0: just append ranking section
-        user_content = user_content.replace(
-            "What indication and phase should the sponsor pursue next?",
-            ranking_section,
         )
 
     return [{"role": "system", "content": system}, {"role": "user", "content": user_content}]
@@ -3084,7 +2648,6 @@ def evaluate_episode(
     model: str,
     layout: StorageLayout,
     context_level: int = 2,
-    candidates: list[IndicationAction] | None = None,
 ) -> tuple[LLMPrediction, EpisodeScore]:
     """Evaluate a single episode with an LLM.
 
@@ -3103,20 +2666,14 @@ def evaluate_episode(
             prediction = _parse_prediction(result, episode.episode_id, eval_mode)
         else:
             prediction = LLMPrediction.model_validate(cached["prediction"])
-        score = _score_episode(prediction, episode, eval_mode, candidates)
+        score = _score_episode(prediction, episode, eval_mode)
         return prediction, score
 
     # Build prompt
     if eval_mode == "prediction":
         messages = build_prediction_prompt(episode, context_level)
-    elif eval_mode == "wave":
-        messages = build_wave_prompt(episode, context_level)
     elif eval_mode == "temporal":
         messages = build_temporal_prompt(episode, context_level)
-    elif eval_mode == "ranking":
-        if candidates is None:
-            raise ValueError("Candidates required for ranking mode")
-        messages = build_ranking_prompt(episode, candidates, context_level)
     else:
         raise ValueError(f"Unknown eval_mode: {eval_mode}")
 
@@ -3188,13 +2745,13 @@ def evaluate_episode(
     })
 
     # Score
-    score = _score_episode(prediction, episode, eval_mode, candidates)
+    score = _score_episode(prediction, episode, eval_mode)
     return prediction, score
 
 
 def _parse_prediction(result: dict, episode_id: str, eval_mode: str) -> LLMPrediction:
     """Parse LLM response into a structured prediction."""
-    if eval_mode in ("wave", "temporal"):
+    if eval_mode == "temporal":
         trials = result.get("trials", [])
         return LLMPrediction(
             episode_id=episode_id,
@@ -3203,17 +2760,6 @@ def _parse_prediction(result: dict, episode_id: str, eval_mode: str) -> LLMPredi
             predicted_treatment_setting=trials[0].get("treatment_setting") if trials else None,
             predicted_reasoning=trials[0].get("reasoning", "") if trials else "",
             predicted_trials=trials,
-        )
-    elif eval_mode == "ranking":
-        rankings = result.get("rankings", [])
-        top = rankings[0] if rankings else {}
-        phase = top.get("phase")
-        return LLMPrediction(
-            episode_id=episode_id,
-            predicted_indication=str(top.get("indication", "")),
-            predicted_phase=str(phase) if phase is not None else None,
-            predicted_reasoning=str(top.get("reasoning", "")),
-            ranked_candidates=rankings,
         )
     else:
         phase = result.get("phase")
@@ -3235,7 +2781,6 @@ def _score_episode(
     prediction: LLMPrediction,
     episode: DecisionEpisode,
     eval_mode: str,
-    candidates: list[IndicationAction] | None = None,
 ) -> EpisodeScore:
     """Score a prediction against the actual action."""
     score = EpisodeScore(episode_id=episode.episode_id)
@@ -3306,49 +2851,6 @@ def _score_episode(
         score.indication_similarity = best_sim
         score.indication_jaccard = best_jaccard
         score.indication_embedding_sim = best_emb
-
-    elif eval_mode == "wave":
-        # Score multi-trial prediction
-        all_actions = [episode.action] + episode.concurrent_actions
-        predicted = prediction.predicted_trials
-
-        if predicted and all_actions:
-            matches = 0
-            for pred in predicted:
-                pred_ind = pred.get("indication", "")
-                for act in all_actions:
-                    match, sim = score_indication_match(pred_ind, act.indication)
-                    if match:
-                        matches += 1
-                        break
-
-            score.precision = matches / len(predicted) if predicted else 0.0
-            score.recall = matches / len(all_actions) if all_actions else 0.0
-            if score.precision + score.recall > 0:
-                score.f1 = 2 * score.precision * score.recall / (score.precision + score.recall)
-            else:
-                score.f1 = 0.0
-
-    elif eval_mode == "ranking" and candidates:
-        # Find where the correct answer ranked
-        correct_indication = normalize_indication(episode.action.indication)
-        rankings = prediction.ranked_candidates
-
-        for i, r in enumerate(rankings):
-            r_ind = normalize_indication(r.get("indication", ""))
-            is_match = (
-                r_ind == correct_indication
-                or correct_indication in r_ind
-                or r_ind in correct_indication
-            )
-            if is_match:
-                score.correct_rank = i + 1
-                score.mrr = 1.0 / (i + 1)
-                break
-
-        if score.correct_rank is None:
-            score.correct_rank = len(rankings) + 1
-            score.mrr = 0.0
 
     elif eval_mode == "temporal":
         # Score temporal (set-of-trials) prediction
@@ -3506,26 +3008,6 @@ def build_report(
         if embs:
             report.mean_indication_embedding_sim = sum(embs) / len(embs)
 
-    elif eval_mode == "wave":
-        precs = [s.precision for s in scores if s.precision is not None]
-        recs = [s.recall for s in scores if s.recall is not None]
-        f1s = [s.f1 for s in scores if s.f1 is not None]
-        if precs:
-            report.mean_precision = sum(precs) / len(precs)
-        if recs:
-            report.mean_recall = sum(recs) / len(recs)
-        if f1s:
-            report.mean_f1 = sum(f1s) / len(f1s)
-
-    elif eval_mode == "ranking":
-        mrrs = [s.mrr for s in scores if s.mrr is not None]
-        ranks = [s.correct_rank for s in scores if s.correct_rank is not None]
-        if mrrs:
-            report.mean_mrr = sum(mrrs) / len(mrrs)
-        if ranks:
-            report.top1_accuracy = sum(1 for r in ranks if r == 1) / len(ranks)
-            report.top2_accuracy = sum(1 for r in ranks if r <= 2) / len(ranks)
-
     elif eval_mode == "temporal":
         # Temporal mode metrics
         t_recalls = [s.trial_recall for s in scores if s.trial_recall is not None]
@@ -3563,25 +3045,16 @@ def build_report(
         if episodes and episodes[0].window_months:
             report.window_months = episodes[0].window_months
 
-    # Breakdowns by relationship type (skip for temporal — no edge types)
-    by_type: dict[str, list[EpisodeScore]] = {}
-    if eval_mode != "temporal":
+    # Breakdowns by action type (prediction mode only; temporal has no per-type split)
+    if eval_mode == "prediction":
+        by_type: dict[str, list[EpisodeScore]] = {}
         for ep, sc in zip(episodes, scores):
-            rt = ep.action.relationship_type
-            by_type.setdefault(rt, []).append(sc)
-
-    for rt, type_scores in by_type.items():
-        if eval_mode == "prediction":
+            by_type.setdefault(ep.action.relationship_type, []).append(sc)
+        for rt, type_scores in by_type.items():
             matches = [s.indication_match for s in type_scores if s.indication_match is not None]
             report.by_relationship_type[rt] = {
                 "count": len(type_scores),
                 "indication_match_rate": sum(matches) / len(matches) if matches else None,
-            }
-        elif eval_mode == "ranking":
-            mrrs = [s.mrr for s in type_scores if s.mrr is not None]
-            report.by_relationship_type[rt] = {
-                "count": len(type_scores),
-                "mean_mrr": sum(mrrs) / len(mrrs) if mrrs else None,
             }
 
     # Post-cutoff subset
@@ -3709,8 +3182,8 @@ def run_evaluation(
     logger.info("Loading program data for %s...", slug)
     data = load_program_data(slug, layout)
     logger.info(
-        "Loaded: %d trials (%d sponsor), %d edges, %d outcomes, %d snapshots",
-        len(data.trials), len(data.sponsor_trials), len(data.edges),
+        "Loaded: %d trials (%d sponsor), %d outcomes, %d snapshots",
+        len(data.trials), len(data.sponsor_trials),
         len(data.outcomes), len(data.snapshots),
     )
 
@@ -3721,11 +3194,6 @@ def run_evaluation(
 
     if max_episodes:
         episodes = episodes[:max_episodes]
-
-    # Generate candidates for ranking mode
-    if eval_mode == "ranking":
-        for ep in episodes:
-            ep.candidates = generate_candidates(ep, data, n=4)
 
     # Blinding
     if blind:
@@ -3752,17 +3220,10 @@ def run_evaluation(
             # L3: tool-augmented evaluation
             _, score = evaluate_episode_l3(ep, model, data, layout)
         else:
-            candidates = ep.candidates if eval_mode == "ranking" else None
-            if mode.startswith("temporal"):
-                effective_mode = "temporal"
-            elif mode == "wave":
-                effective_mode = "wave"
-            else:
-                effective_mode = eval_mode
+            effective_mode = "temporal" if mode.startswith("temporal") else eval_mode
             _, score = evaluate_episode(
                 ep, effective_mode, model, layout,
                 context_level=context_level,
-                candidates=candidates,
             )
         scores.append(score)
 

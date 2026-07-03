@@ -30,7 +30,6 @@ def _build_graph(
     return graph_builder.build_graph(
         trials,
         evidence,
-        [],  # no lineage edges for unit tests
         event_log,
         document_index=document_index,
     )
@@ -103,8 +102,8 @@ class TestMilestoneNodes:
 class TestEdges:
     """Test edge construction."""
 
-    def test_no_strategic_edges_without_lineage(self, trial_p1, trial_p3):
-        """Without lineage input, no strategic edges are created."""
+    def test_no_strategic_edges(self, trial_p1, trial_p3):
+        """No trial-to-trial strategic (lineage) edges are created."""
         graph = _build_graph([trial_p1, trial_p3])
 
         strategic = [e for e in graph.edges if e.edge_category == "strategic"]

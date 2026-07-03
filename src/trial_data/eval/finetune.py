@@ -26,7 +26,6 @@ if TYPE_CHECKING:
 from trial_data.eval.decision_evaluator import (
     DecisionEpisode,
     build_episodes,
-    build_prediction_prompt,
     build_temporal_prompt,
     build_trial_schema_dict,
     load_program_data,
@@ -50,7 +49,7 @@ class SplitConfig:
     held_out_slugs: list[str] = field(default_factory=list)  # These drugs → test only
 
     # Episode settings
-    mode: str = "edge"
+    mode: str = "temporal_6"
     context_level: int = 2
     wave_window: int = 9
 
@@ -70,22 +69,18 @@ class SplitResult:
     config: SplitConfig
 
 
-def discover_slugs_with_lineage(layout: StorageLayout) -> list[str]:
-    """Find all asset slugs that have agentic lineage data."""
+def discover_slugs(layout: StorageLayout) -> list[str]:
+    """Find all asset slugs that have derived program data on disk."""
     derived = layout.base / "data" / "derived"
     if not derived.exists():
         return []
-    slugs = []
-    for d in sorted(derived.iterdir()):
-        if d.is_dir() and (d / "lineage_agentic.json").exists():
-            slugs.append(d.name)
-    return slugs
+    return [d.name for d in sorted(derived.iterdir()) if d.is_dir()]
 
 
 def build_all_episodes(
     slugs: list[str],
     layout: StorageLayout,
-    mode: str = "edge",
+    mode: str = "temporal_6",
     context_level: int = 2,
     cutoff_date: date | None = None,
     wave_window: int = 9,
@@ -95,10 +90,6 @@ def build_all_episodes(
     for slug in slugs:
         try:
             data = load_program_data(slug, layout)
-            # Temporal mode doesn't need lineage edges — only edge/wave/sequential do
-            if not mode.startswith("temporal") and not data.edges:
-                logger.info("Skipping %s: no lineage edges (mode=%s)", slug, mode)
-                continue
             episodes = build_episodes(data, mode, context_level, cutoff_date, wave_window)
             if episodes:
                 result[slug] = episodes
@@ -262,25 +253,10 @@ def episode_to_messages(
             "content": json.dumps(answer),
         })
     else:
-        # Edge/wave/sequential mode: single-trial prediction
-        msgs = build_prediction_prompt(episode, context_level)
-
-        trial_summary = episode.action.brief_title or episode.action.official_title or ""
-        answer = {
-            "indication": episode.action.indication,
-            "phase": episode.action.phase,
-            "treatment_setting": episode.action.treatment_setting,
-            "reasoning": (
-                f"Based on the completed trials and competitive landscape, "
-                f"the sponsor should pursue {episode.action.indication} "
-                f"at {episode.action.phase}."
-            ),
-            "trial_summary": trial_summary,
-        }
-        msgs.append({
-            "role": "assistant",
-            "content": json.dumps(answer),
-        })
+        raise ValueError(
+            f"episode_to_messages requires a temporal episode with window_actions; "
+            f"got mode={episode.mode!r}"
+        )
 
     return msgs
 
@@ -403,7 +379,7 @@ def prepare_finetuning(
     slugs: list[str] | None = None,
     cutoff_date: date | None = None,
     held_out_slugs: list[str] | None = None,
-    mode: str = "edge",
+    mode: str = "temporal_6",
     context_level: int = 2,
     format: str = "openai",
     reward_config: RewardConfig | None = None,
@@ -416,7 +392,7 @@ def prepare_finetuning(
         slugs: Drug slugs to include (None = auto-discover)
         cutoff_date: Temporal split date (None = no temporal split)
         held_out_slugs: Drugs to hold out for testing (None = none)
-        mode: Episode mode ("edge", "sequential", "wave")
+        mode: Episode mode (temporal window, e.g. "temporal_6")
         context_level: Context level for prompts (0, 1, 2)
         format: Output format ("openai", "alpaca", "sharegpt")
         reward_config: Optional RewardConfig. When provided, per-window reward
@@ -427,8 +403,8 @@ def prepare_finetuning(
     Returns summary dict.
     """
     if slugs is None:
-        slugs = discover_slugs_with_lineage(layout)
-        logger.info("Auto-discovered %d drugs with lineage", len(slugs))
+        slugs = discover_slugs(layout)
+        logger.info("Auto-discovered %d drugs", len(slugs))
 
     # Build episodes
     episodes_by_slug = build_all_episodes(
@@ -436,7 +412,7 @@ def prepare_finetuning(
     )
 
     if not episodes_by_slug:
-        raise ValueError("No episodes built — check that drugs have lineage data")
+        raise ValueError("No episodes built — check that drugs have derived program data")
 
     total = sum(len(eps) for eps in episodes_by_slug.values())
     logger.info("Built %d total episodes across %d drugs", total, len(episodes_by_slug))

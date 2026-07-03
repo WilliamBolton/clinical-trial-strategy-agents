@@ -6,29 +6,20 @@ import pytest
 
 from trial_data.eval.decision_evaluator import (
     DecisionEpisode,
-    EpisodeOutcome,
     EpisodeScore,
-    EvaluationReport,
     IndicationAction,
     LLMPrediction,
     ProgramData,
     ProgramState,
-    _build_action,
-    _build_outcome,
     _extract_indication,
     _extract_phase,
     _parse_revenue_period,
     _score_episode,
     _strip_biomarkers,
-    build_edge_episodes,
     build_episodes,
     build_prediction_prompt,
-    build_ranking_prompt,
     build_report,
-    build_sequential_episodes,
-    build_state,
-    build_wave_episodes,
-    generate_candidates,
+    build_temporal_episodes,
     normalize_indication,
     score_indication_match,
 )
@@ -87,7 +78,6 @@ def _make_asset() -> Asset:
 
 def _make_program_data(
     trials: list[TrialNormalized] | None = None,
-    edges: list[dict] | None = None,
     outcomes: dict | None = None,
     snapshots: dict | None = None,
 ) -> ProgramData:
@@ -102,15 +92,6 @@ def _make_program_data(
             _make_trial("NCT00000004", "2016-06-01", None, ["Phase 2"],
                         ["Breast Cancer"], "TRIAL_D", 100),
         ]
-    if edges is None:
-        edges = [
-            {"source_nct_id": "NCT00000001", "target_nct_id": "NCT00000002",
-             "relationship_type": "phase_progression"},
-            {"source_nct_id": "NCT00000001", "target_nct_id": "NCT00000003",
-             "relationship_type": "confirmatory"},
-            {"source_nct_id": "NCT00000002", "target_nct_id": "NCT00000004",
-             "relationship_type": "indication_expansion"},
-        ]
 
     trial_dict = {t.nct_id: t for t in trials}
     return ProgramData(
@@ -118,7 +99,6 @@ def _make_program_data(
         asset=_make_asset(),
         trials=trial_dict,
         sponsor_trials={k: v for k, v in trial_dict.items() if v.is_sponsor_trial},
-        edges=edges,
         outcomes=outcomes or {},
         snapshots=snapshots or {},
     )
@@ -189,170 +169,52 @@ class TestStripBiomarkers:
 # ── State Construction Tests ──
 
 
-class TestBuildState:
-    def test_partitions_trials_correctly(self):
-        data = _make_program_data()
-        # Decision date: 2015-06-01
-        # NCT00000001: completed (pcd 2014-06-01 < 2015-06-01)
-        # NCT00000002: ongoing (started 2014-03-01, pcd 2015-09-01 > 2015-06-01)
-        # NCT00000003: ongoing (started 2015-01-01, pcd 2017-03-01)
-        # NCT00000004: future (started 2016-06-01 > 2015-06-01)
-        state = build_state(
-            data, date(2015, 6, 1), ["NCT00000001"], "NCT00000003",
-            context_level=1,
-        )
-        # NCT00000003 is the target — excluded from state
-        completed_ids = [t["nct_id"] for t in state.completed_trials]
-        ongoing_ids = [t["nct_id"] for t in state.ongoing_trials]
-        assert "NCT00000001" in completed_ids
-        assert "NCT00000002" in ongoing_ids
-        assert "NCT00000003" not in completed_ids and "NCT00000003" not in ongoing_ids
-        assert "NCT00000004" not in completed_ids and "NCT00000004" not in ongoing_ids
-
-    def test_context_level_0_empty(self):
-        data = _make_program_data()
-        state = build_state(data, date(2015, 6, 1), ["NCT00000001"], "NCT00000003", context_level=0)
-        assert state.completed_trials == []
-        assert state.ongoing_trials == []
-        assert state.drug_name == "TestDrug"
-
-    def test_context_level_2_includes_outcomes(self):
-        outcomes = {
-            "NCT00000001": {
-                "overall_outcome": "success",
-                "key_efficacy": [{"endpoint": "ORR", "value_OG000": "61%"}],
-            }
-        }
-        data = _make_program_data(outcomes=outcomes)
-        state = build_state(data, date(2015, 6, 1), ["NCT00000001"], "NCT00000003", context_level=2)
-        completed = [t for t in state.completed_trials if t["nct_id"] == "NCT00000001"]
-        assert len(completed) == 1
-        assert "outcome_data" in completed[0]
-        assert completed[0]["outcome_data"]["outcome"] == "success"
-
-    def test_triggering_trial_included(self):
-        data = _make_program_data()
-        state = build_state(data, date(2015, 6, 1), ["NCT00000001"], "NCT00000003", context_level=1)
-        assert len(state.triggering_trials) == 1
-        assert state.triggering_trials[0]["nct_id"] == "NCT00000001"
-
-
 # ── Episode Construction Tests ──
 
 
-class TestBuildEdgeEpisodes:
-    def test_builds_correct_count(self):
+class TestBuildTemporalEpisodes:
+    def test_segments_program_into_windows(self):
         data = _make_program_data()
-        episodes = build_edge_episodes(data)
-        assert len(episodes) == 3  # 3 edges
+        episodes = build_temporal_episodes(data, window_months=12, context_level=1)
+        # Every episode is a temporal window covering >=1 sponsor trial launch.
+        assert episodes
+        assert all(ep.mode == "temporal" for ep in episodes)
+        assert all(ep.window_actions for ep in episodes)
+        # Every launched sponsor trial appears in exactly one window.
+        recalled = {a.nct_id for ep in episodes for a in ep.window_actions}
+        assert recalled == set(data.sponsor_trials)
 
-    def test_episode_structure(self):
+    def test_window_state_excludes_future_trials(self):
         data = _make_program_data()
-        episodes = build_edge_episodes(data)
-        ep = episodes[0]
-        assert ep.mode == "edge"
-        assert ep.slug == "testdrug"
-        assert ep.action.target_nct_id == "NCT00000002"
-        assert ep.action.phase == "Phase 2"
-        assert ep.action.relationship_type == "phase_progression"
+        episodes = build_temporal_episodes(data, window_months=12, context_level=1)
+        for ep in episodes:
+            state_ids = (
+                {t["nct_id"] for t in ep.state.completed_trials}
+                | {t["nct_id"] for t in ep.state.ongoing_trials}
+            )
+            # A window's own launches must not leak into its state.
+            assert not state_ids & {a.nct_id for a in ep.window_actions}
 
     def test_post_cutoff_tagging(self):
         data = _make_program_data()
-        cutoff = date(2014, 12, 31)
-        episodes = build_edge_episodes(data, cutoff_date=cutoff)
-        # NCT00000002 starts 2014-03-01 (before cutoff)
-        # NCT00000003 starts 2015-01-01 (after cutoff)
-        # NCT00000004 starts 2016-06-01 (after cutoff)
-        post_cutoff = [ep for ep in episodes if ep.is_post_cutoff]
-        assert len(post_cutoff) == 2
-
-    def test_skips_trials_without_start_date(self):
-        trials = [
-            _make_trial("NCT00000001", "2013-01-01", "2014-06-01"),
-            _make_trial("NCT00000002", None, None),  # No start date
-        ]
-        edges = [{"source_nct_id": "NCT00000001", "target_nct_id": "NCT00000002",
-                   "relationship_type": "phase_progression"}]
-        data = _make_program_data(trials=trials, edges=edges)
-        episodes = build_edge_episodes(data)
-        assert len(episodes) == 0
-
-
-class TestBuildSequentialEpisodes:
-    def test_filters_to_sequential(self):
-        data = _make_program_data()
-        episodes = build_sequential_episodes(data)
-        # Edge NCT00000001→NCT00000002: NCT00000001 pcd=2014-06-01, NCT00000002 start=2014-03-01
-        #   NOT sequential (target started before source completed)
-        # Edge NCT00000001→NCT00000003: NCT00000001 pcd=2014-06-01, NCT00000003 start=2015-01-01
-        #   IS sequential
-        # Edge NCT00000002→NCT00000004: NCT00000002 pcd=2015-09-01, NCT00000004 start=2016-06-01
-        #   IS sequential
-        assert len(episodes) == 2
-        target_ids = [ep.action.target_nct_id for ep in episodes]
-        assert "NCT00000003" in target_ids
-        assert "NCT00000004" in target_ids
-        assert "NCT00000002" not in target_ids
-
-    def test_mode_is_sequential(self):
-        data = _make_program_data()
-        episodes = build_sequential_episodes(data)
+        episodes = build_temporal_episodes(
+            data, window_months=6, context_level=1, cutoff_date=date(2014, 12, 31)
+        )
+        assert any(ep.is_post_cutoff for ep in episodes)
         for ep in episodes:
-            assert ep.mode == "sequential"
-
-
-class TestBuildWaveEpisodes:
-    def test_clusters_concurrent_trials(self):
-        # NCT00000002 starts 2014-03-01, NCT00000003 starts 2015-01-01
-        # With 12-month window, they should be in same wave
-        data = _make_program_data()
-        episodes = build_wave_episodes(data, window_months=12)
-        # NCT00000002 (2014-03) and NCT00000003 (2015-01) are within 12 months
-        # NCT00000004 (2016-06) is more than 12 months later
-        assert len(episodes) >= 1
-
-    def test_small_window_separates(self):
-        data = _make_program_data()
-        episodes = build_wave_episodes(data, window_months=3)
-        # 3-month window should separate most trials
-        assert len(episodes) >= 2
+            assert ep.is_post_cutoff == (ep.window_start > date(2014, 12, 31))
 
 
 class TestBuildEpisodes:
-    def test_mode_dispatch(self):
+    def test_temporal_mode_dispatch(self):
         data = _make_program_data()
-        edge_eps = build_episodes(data, mode="edge")
-        seq_eps = build_episodes(data, mode="sequential")
-        wave_eps = build_episodes(data, mode="wave")
-        assert len(edge_eps) >= len(seq_eps)
-        assert all(ep.mode == "edge" for ep in edge_eps)
-        assert all(ep.mode == "sequential" for ep in seq_eps)
-        assert all(ep.mode == "wave" for ep in wave_eps)
+        eps = build_episodes(data, mode="temporal_6")
+        assert all(ep.mode == "temporal" for ep in eps)
 
-    def test_invalid_mode_raises(self):
+    def test_non_temporal_mode_raises(self):
         data = _make_program_data()
         with pytest.raises(ValueError, match="Unknown episode mode"):
-            build_episodes(data, mode="invalid")
-
-
-# ── Candidate Generation Tests ──
-
-
-class TestGenerateCandidates:
-    def test_includes_correct_answer(self):
-        data = _make_program_data()
-        episodes = build_edge_episodes(data)
-        candidates = generate_candidates(episodes[0], data, n=4)
-        correct = episodes[0].action
-        assert any(
-            c.target_nct_id == correct.target_nct_id for c in candidates
-        )
-
-    def test_respects_n(self):
-        data = _make_program_data()
-        episodes = build_edge_episodes(data)
-        candidates = generate_candidates(episodes[0], data, n=3)
-        assert len(candidates) <= 3
+            build_episodes(data, mode="edge")
 
 
 # ── Scoring Tests ──
@@ -414,44 +276,6 @@ class TestScoreEpisode:
         assert score.indication_match is True
         assert score.phase_match is False
         assert score.indication_and_phase_match is False
-
-    def test_ranking_score(self):
-        prediction = LLMPrediction(
-            episode_id="test",
-            predicted_indication="Breast Cancer",
-            ranked_candidates=[
-                {"indication": "breast cancer", "rank": 1},
-                {"indication": "nsclc", "rank": 2},
-                {"indication": "melanoma", "rank": 3},
-            ],
-        )
-        episode = DecisionEpisode(
-            episode_id="test",
-            mode="edge",
-            slug="test",
-            state=ProgramState(
-                decision_date=date(2015, 1, 1),
-                slug="test",
-                drug_name="Test",
-            ),
-            action=IndicationAction(
-                indication="Non-Small Cell Lung Cancer",
-                phase="Phase 2",
-                relationship_type="indication_expansion",
-                target_nct_id="NCT00000001",
-            ),
-            source_edge_ids=["e1"],
-        )
-        candidates = [
-            IndicationAction(indication="NSCLC", phase="Phase 2",
-                             relationship_type="x", target_nct_id="NCT00000001"),
-            IndicationAction(indication="Breast Cancer", phase="Phase 2",
-                             relationship_type="x", target_nct_id="NCT00000002"),
-        ]
-        score = _score_episode(prediction, episode, "ranking", candidates)
-        assert score.correct_rank == 2
-        assert score.mrr == 0.5
-
 
 # ── Report Tests ──
 
@@ -540,31 +364,6 @@ class TestPromptConstruction:
         assert "TRIAL_A" in content
         assert "success" in content
         assert "Epidemiological" in content
-
-    def test_ranking_prompt_includes_candidates(self):
-        episode = DecisionEpisode(
-            episode_id="test", mode="edge", slug="test",
-            state=ProgramState(
-                decision_date=date(2015, 1, 1), slug="test", drug_name="TestDrug",
-            ),
-            action=IndicationAction(
-                indication="NSCLC", phase="Phase 3",
-                relationship_type="confirmatory", target_nct_id="NCT00000001",
-            ),
-            source_edge_ids=["e1"],
-        )
-        candidates = [
-            IndicationAction(indication="NSCLC", phase="Phase 3",
-                             relationship_type="x", target_nct_id="NCT00000001"),
-            IndicationAction(indication="Breast Cancer", phase="Phase 2",
-                             relationship_type="x", target_nct_id="NCT00000002"),
-        ]
-        msgs = build_ranking_prompt(episode, candidates, context_level=0)
-        content = msgs[1]["content"]
-        assert "NSCLC" in content
-        assert "Breast Cancer" in content
-        assert "Rank" in content
-
 
 # ── Revenue Period Parsing ──
 

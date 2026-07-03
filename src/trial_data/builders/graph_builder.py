@@ -1,4 +1,4 @@
-"""Build a trial-centric AssetGraph combining trials, evidence, lineage, and events."""
+"""Build a trial-centric AssetGraph combining trials, evidence, and events."""
 
 from __future__ import annotations
 
@@ -28,7 +28,6 @@ from trial_data.models.evidence import (
     PublicationMetadata,
     SECMetadata,
 )
-from trial_data.models.extraction import TrialLineage
 from trial_data.models.trial import TrialNormalized, TrialPhase
 
 _NCT_RE = re.compile(r"NCT\d{8}")
@@ -82,13 +81,12 @@ _FDA_EVIDENCE_TYPES = {
 
 
 class GraphBuilder:
-    """Construct an :class:`AssetGraph` from trials, evidence, lineage and events."""
+    """Construct an :class:`AssetGraph` from trials, evidence and events."""
 
     def build_graph(
         self,
         trials: list[TrialNormalized],
         evidence: list[EvidenceItem],
-        lineage: list[TrialLineage],
         event_log: EventLog,
         asset: Asset | None = None,
         document_index: TrialDocumentIndex | None = None,
@@ -101,8 +99,6 @@ class GraphBuilder:
             Normalized trial records for the asset.
         evidence:
             Evidence items (publications, FDA docs, etc.).
-        lineage:
-            Inferred trial-to-trial lineage links.
         event_log:
             Event log with lifecycle and regulatory events.
         asset:
@@ -129,8 +125,8 @@ class GraphBuilder:
         # Step 3 -- document nodes
         document_nodes = _build_document_nodes(evidence, document_index)
 
-        # Step 4 -- edges
-        edges = _build_edges(trials, evidence, lineage, trial_node_ids)
+        # Step 4 -- document-reference edges (evidence/milestone -> trials)
+        edges = _build_edges(evidence, trial_node_ids)
 
         # Step 5 -- document edges
         edges.extend(_build_document_edges(document_nodes, trial_node_ids))
@@ -346,58 +342,10 @@ def _extract_milestone_metadata(
 
 
 def _build_edges(
-    trials: list[TrialNormalized],
     evidence: list[EvidenceItem],
-    lineage: list[TrialLineage],
     trial_node_ids: set[str],
 ) -> list[GraphEdge]:
     edges: list[GraphEdge] = []
-
-    # --- strategic edges (from lineage) ---
-    strategic_pairs: set[tuple[str, str]] = set()
-    for link in lineage:
-        pair = _ordered_pair(link.source_nct_id, link.target_nct_id)
-        strategic_pairs.add(pair)
-        metadata = {
-            "evidence": ", ".join(link.connection_evidence),
-        }
-        if link.edge_tags:
-            metadata["tags"] = ", ".join(link.edge_tags)
-
-        # Use structured evidence if available, else fall back to strings
-        if hasattr(link, "supporting_evidence_data") and link.supporting_evidence_data:
-            supporting_evidence = link.supporting_evidence_data
-        else:
-            supporting_evidence = [
-                {"summary": ev} for ev in link.connection_evidence
-            ]
-
-        # Use first evidence summary as rationale
-        if supporting_evidence:
-            rationale = supporting_evidence[0].get("summary", "")
-        elif link.connection_evidence:
-            rationale = link.connection_evidence[0]
-        else:
-            rationale = None
-
-        # Read evidence_tier if present on the lineage object
-        evidence_tier = getattr(link, "evidence_tier", None)
-
-        edges.append(
-            GraphEdge(
-                source_id=link.source_nct_id,
-                target_id=link.target_nct_id,
-                edge_type=link.lineage_type.value,
-                edge_category="strategic",
-                confidence=link.confidence,
-                evidence_tier=evidence_tier,
-                edge_tags=list(link.edge_tags),
-                supporting_evidence=supporting_evidence,
-                rationale=rationale,
-                inferred_by=link.inferred_by,
-                metadata=metadata,
-            )
-        )
 
     # --- milestone edges (evidence -> trials) ---
     edges.extend(_build_milestone_edges(evidence, trial_node_ids))
@@ -796,8 +744,3 @@ def _build_indication_expansion_edges(
             )
 
     return edges
-
-
-def _ordered_pair(a: str, b: str) -> tuple[str, str]:
-    """Return an ordered pair for consistent deduplication."""
-    return (a, b) if a <= b else (b, a)

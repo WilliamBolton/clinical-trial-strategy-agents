@@ -1067,9 +1067,9 @@ def research(
     layout.ensure_dirs(slug)
 
     # Load .env for API keys
-    from trial_data.agents.lineage_agent import LineageAgent
+    from trial_data.agents.revenue_extractor import RevenueExtractor
 
-    LineageAgent._load_dotenv()
+    RevenueExtractor._load_dotenv()
 
     # Load collection report if available (for gap-filling context)
     report = None
@@ -1216,14 +1216,10 @@ def refresh_nodes(
     """Refresh node metadata and re-assemble graph.json.
 
     Refreshes trial and document node metadata (roles, sponsor tagging,
-    document titles/dates) WITHOUT re-running edge inference. Uses
-    existing lineage edges from disk.
+    document titles/dates) and rebuilds document/milestone reference edges.
     """
-    import json as _json
-
     from trial_data.builders.event_builder import EventBuilder
     from trial_data.builders.graph_builder import GraphBuilder
-    from trial_data.models.extraction import TrialLineage as TrialLineageModel
 
     layout = StorageLayout(base_path)
     asset_storage = AssetStorage(layout)
@@ -1250,19 +1246,6 @@ def refresh_nodes(
         lead = (t.lead_sponsor or "").lower()
         t.is_sponsor_trial = bool(
             lead and any(alias in lead or lead in alias for alias in sponsor_aliases)
-        )
-
-    # Load existing lineage
-    lineage_path = layout.lineage_path(slug)
-    lineage_edges: list[TrialLineageModel] = []
-    if lineage_path.exists():
-        raw = _json.loads(lineage_path.read_text())
-        lineage_edges = [TrialLineageModel.model_validate(e) for e in raw]
-        console.print(f"  Loaded {len(lineage_edges)} lineage edges from {lineage_path.name}")
-    else:
-        console.print(
-            "[yellow]  No lineage.json — no strategic edges"
-            "[/yellow]"
         )
 
     # Load or build event log
@@ -1292,7 +1275,7 @@ def refresh_nodes(
     # Build graph
     graph_builder = GraphBuilder()
     graph = graph_builder.build_graph(
-        trials, evidence, lineage_edges, event_log,
+        trials, evidence, event_log,
         asset=asset, document_index=_doc_index,
     )
 

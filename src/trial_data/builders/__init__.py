@@ -1,1 +1,1 @@
-"""Builder modules for events, lineage, and graphs."""
+"""Builder modules for events and graphs."""
