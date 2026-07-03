@@ -1,7 +1,12 @@
-# Offline Policy Learning for Clinical-Trial Strategy
+# Learning Clinical-Trial Strategy: Offline Policy Training for Decision Agents
 
-Code for the paper **"Offline Policy Learning for Clinical-Trial Strategy"**
-(ICML 2026 Workshop on Decision-Making from Offline Datasets to Online Adaptation).
+Code and dataset for our ICML 2026 workshop paper on offline policy learning for clinical-trial
+strategy, accepted at two workshops:
+
+- **GenBio** — ICML 2026 Workshop on Generative and Agentic AI for Biology, as
+  *"Learning Clinical-Trial Strategy: Offline Policy Training for Decision Agents"*.
+- **Offline2Online** — ICML 2026 Workshop on Decision-Making from Offline Datasets to Online
+  Adaptation, as *"Offline Policy Learning for Clinical-Trial Strategy"*.
 
 We frame oncology clinical development as an **offline decision-making** problem: given the
 date-gated state of a drug program, predict the next six-month portfolio of trials to launch.
@@ -91,6 +96,13 @@ and `docs/data_collection.md`.
 ## Citation
 
 ```bibtex
+@inproceedings{bolton2026genbio,
+  title={Learning Clinical-Trial Strategy: Offline Policy Training for Decision Agents},
+  author={Bolton, William and Torr, Philip},
+  booktitle={ICML 2026 Workshop on Generative and Agentic AI for Biology (GenBio)},
+  year={2026}
+}
+
 @inproceedings{bolton2026offline,
   title={Offline Policy Learning for Clinical-Trial Strategy},
   author={Bolton, William and Torr, Philip},
