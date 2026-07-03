@@ -55,7 +55,7 @@ rate-limit and a `known_urls` skip-list.
 | IP | PatentsView | `patentsview.py` | JSON API | Patent metadata (data.uspto.gov migration pending) |
 | Chemistry | PubChem | `pubchem.py` | JSON API | Compound properties for MoA enrichment |
 | Web search | Research | `research.py` | LLM web search (OpenAI / Tavily) | Used as a backstop for missing context |
-| External datasets | CTO | `cto_loader.py` | HuggingFace dump | **Held out** — used only as eval benchmark, never in training |
+| External datasets | CTO / TrialBench / TrialPanorama | `dataset_ingest.py` | HuggingFace | Trial outcome labels (success/failure) merged during outcome aggregation |
 
 The 21 collectors are orchestrated by a single CLI entry point — `trial-data
 run-all <slug>` — but each is independently runnable for debugging.
@@ -209,15 +209,14 @@ window in which the approval letter was issued.
 A single command runs the whole pipeline for a program:
 
 ```bash
-trial-data run-all <slug> --include-cto
+trial-data run-all <slug>
 ```
 
 `run-all` orchestrates: `collect` → `research` (LLM web search backstop) →
 `refresh-nodes` (parse + normalise + build snapshots) → `extract-revenue`
-(SEC filings → quarterly revenue) → `eval-cto` (held-out CTO benchmark
-linking). Each step is independently re-runnable, all caches are
-content-hash keyed, and a re-run on already-collected data finishes in
-~minutes per program rather than the ~hours of the cold run.
+(SEC filings → quarterly revenue). Each step is independently re-runnable, all
+caches are content-hash keyed, and a re-run on already-collected data finishes
+in ~minutes per program rather than the ~hours of the cold run.
 
 ---
 
